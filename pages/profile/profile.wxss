@@ -1,0 +1,94 @@
+/* 我的：导航由 app.wxss 提供 */
+
+.profile-page {
+  padding: 0 var(--gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom));
+}
+
+.profile-card {
+  height: 180rpx;
+  display: flex;
+  align-items: center;
+  margin-top: 42rpx;
+  padding: var(--card-pad-y) var(--space-4);
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--purple-wash);
+}
+
+.avatar {
+  width: 104rpx;
+  height: 104rpx;
+  margin-right: var(--space-3);
+  flex: 0 0 auto;
+  border: 2rpx solid rgba(247, 244, 236, 0.36);
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-family: inherit;
+  font-size: 36rpx;
+  line-height: 100rpx;
+  text-align: center;
+}
+
+.profile-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+.profile-note {
+  margin-top: 10rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+.profile-badge {
+  height: 42rpx;
+  padding: 0 14rpx;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: var(--radius-pill);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 38rpx;
+}
+
+.menu {
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.menu-row {
+  height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--card-pad-x);
+  border-bottom: 2rpx solid var(--line-subtle);
+  font-size: var(--fs-body-lg);
+}
+
+.menu-row:last-child {
+  border-bottom: 0;
+}
+
+.menu-row-active {
+  background: var(--surface-2);
+}
+
+.menu-arrow {
+  color: var(--fg-tertiary);
+  font-size: 34rpx;
+}
+
+.profile-foot {
+  margin: var(--space-5) 6rpx 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.8;
+  text-align: center;
+}

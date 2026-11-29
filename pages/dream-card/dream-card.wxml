@@ -1,0 +1,61 @@
+<view class="app-page card-page">
+  <view class="status-safe"></view>
+
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">梦境卡</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="card-head">
+    <view class="card-title">把梦留成一张图</view>
+    <view class="card-quota">{{quotaLabel}}</view>
+  </view>
+
+  <view class="preview-wrap {{generated ? 'is-generated' : ''}}">
+    <canvas type="2d" id="dreamCanvas" class="dream-canvas"></canvas>
+  </view>
+
+  <view class="template-row">
+    <view
+      wx:for="{{templates}}"
+      wx:key="id"
+      class="template-chip {{templateId === item.id ? 'is-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="switchTemplate"
+    >
+      <view class="template-dot template-dot-{{item.id}}"></view>
+      <view class="template-name">{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="card-note">{{copy.disclaimer}}</view>
+
+  <button
+    class="primary-button"
+    loading="{{generating}}"
+    disabled="{{generating || !quota.allowed}}"
+    bindtap="generateCard"
+  >{{quota.allowed ? '生成梦境卡' : '本周已生成'}}</button>
+
+  <button class="secondary-button" disabled="{{!generated}}" bindtap="saveToAlbum">保存到相册</button>
+
+  <view class="quota-note">{{quota.allowed ? '每周 1 次，生成后可保存到相册。' : quotaLabel}}</view>
+
+  <!-- 隐私授权弹窗：仅在保存到相册前出现 -->
+  <view wx:if="{{privacyVisible}}" class="privacy-mask" catchtouchmove="noop">
+    <view class="privacy-panel">
+      <view class="privacy-panel-title">保存前，先说清楚</view>
+      <view class="privacy-panel-copy">
+        保存梦境卡需要你同意《用户隐私保护指引》。我们只在点击保存时申请相册写入权限，不会读取你的相册内容，也不会上传这张图。
+      </view>
+      <button
+        id="agree-btn"
+        class="primary-button privacy-agree"
+        open-type="agreePrivacyAuthorization"
+        bindagreeprivacyauthorization="agreePrivacy"
+      >同意并保存</button>
+      <view class="privacy-cancel" bindtap="disagreePrivacy">暂不保存</view>
+    </view>
+  </view>
+</view>

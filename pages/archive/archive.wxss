@@ -1,0 +1,81 @@
+/* 梦境档案：导航由 app.wxss 提供 */
+
+.archive-page {
+  padding: 0 var(--gutter) var(--page-bottom);
+}
+
+.archive-head {
+  margin: 42rpx 4rpx 26rpx;
+}
+
+.archive-title {
+  font-family: inherit;
+  font-size: 48rpx;
+}
+
+.archive-count {
+  margin-top: 10rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+/* ---------- 关键词筛选 ---------- */
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  padding: 18rpx var(--space-3);
+  border: 2rpx solid var(--border-gold);
+  border-radius: var(--radius-md);
+  background: rgba(199, 175, 116, 0.10);
+}
+
+.filter-label {
+  color: var(--gold-soft);
+  font-size: var(--fs-note);
+}
+
+.filter-clear {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 列表 ---------- */
+
+.archive-card {
+  min-height: 180rpx;
+  box-sizing: border-box;
+  margin-top: 20rpx;
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--purple-wash);
+  transition: transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.archive-card-active {
+  transform: scale(0.99);
+  background: var(--surface-3);
+}
+
+.archive-date {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.archive-name {
+  margin-top: var(--space-2);
+  font-family: inherit;
+  font-size: var(--fs-title);
+}
+
+.archive-summary {
+  margin-top: 10rpx;
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

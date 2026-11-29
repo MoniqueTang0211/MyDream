@@ -1,0 +1,49 @@
+<view class="app-page square-page">
+  <view class="status-safe"></view>
+
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">{{copy.square.title}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="square-head">
+    <view class="square-title">别人的梦，也是一面镜子</view>
+    <view class="square-intro">{{copy.square.intro}}</view>
+  </view>
+
+  <view class="sort-row">
+    <view
+      wx:for="{{sorts}}"
+      wx:key="id"
+      class="sort-item {{sort === item.id ? 'active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="switchSort"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="post-list">
+    <view wx:for="{{samples}}" wx:key="id" class="post-card" bindtap="openSample">
+      <view class="post-top">
+        <view class="post-avatar">{{item.initial}}</view>
+        <view class="post-meta">
+          <view class="post-name">{{item.nickname}}</view>
+          <view class="post-time">{{item.time}}</view>
+        </view>
+        <view class="post-badge">{{copy.square.badge}}</view>
+      </view>
+
+      <view class="post-summary">{{item.summary}}</view>
+
+      <view class="post-footer">
+        <view class="ui-tag">{{item.mood}}</view>
+        <view class="post-counts">
+          <text class="post-count">♡ {{item.likes}}</text>
+          <text class="post-count">◌ {{item.comments}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="square-foot">只读示例 · 真实发布与评论将在后续版本开放</view>
+</view>

@@ -1,0 +1,121 @@
+/* 梦境回看：导航与按钮由 app.wxss 提供 */
+
+.result-page {
+  padding: 0 var(--gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom));
+}
+
+.summary-card {
+  min-height: 280rpx;
+  box-sizing: border-box;
+  margin-top: var(--space-4);
+  padding: 36rpx;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: var(--radius-card);
+  background: var(--grad-card-soft);
+}
+
+.date {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.title {
+  margin-top: 28rpx;
+  font-family: inherit;
+  font-size: var(--fs-display);
+}
+
+.summary {
+  margin-top: 18rpx;
+  color: var(--fg-body);
+  font-size: var(--fs-body);
+  line-height: 40rpx;
+}
+
+.theme-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: var(--space-3);
+}
+
+.theme {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 48rpx;
+  padding: 0 18rpx;
+  border-radius: var(--radius-pill);
+  background: rgba(199, 175, 116, 0.12);
+  color: var(--gold-soft);
+  font-size: var(--fs-note);
+  line-height: 1;
+}
+
+/* ---------- 意象 ---------- */
+
+.symbol-block {
+  margin-top: var(--space-4);
+}
+
+.block-label {
+  margin-bottom: 14rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+  letter-spacing: 2rpx;
+}
+
+.symbol-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+/* ---------- 解读 ---------- */
+
+.reading {
+  margin-top: var(--space-4);
+  padding: 34rpx var(--card-pad-x);
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.reading-title {
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+}
+
+.reading-copy {
+  margin-top: 18rpx;
+  color: var(--fg-body);
+  font-size: var(--fs-body-lg);
+  line-height: 50rpx;
+}
+
+.source-note {
+  margin-top: 20rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.notice {
+  margin-top: var(--space-4);
+  padding: 0 6rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+}
+
+/* ---------- 操作 ---------- */
+
+.actions {
+  margin-top: 40rpx;
+}
+
+.ghost-link {
+  margin-top: 30rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  text-align: center;
+}

@@ -1,0 +1,607 @@
+/* 首页私有样式：仅保留本页结构，颜色/字号/间距统一走 app.wxss token */
+
+.home-page {
+  /* 本页装饰性变量（云朵与梦境卡变体），不进入全局 token */
+  --cloud-fill: radial-gradient(ellipse at 28% 12%, var(--illu-cloud-hi) 0%, var(--illu-cloud-mid) 52%, var(--illu-cloud-low) 100%);
+  --cloud-lobe-fill: radial-gradient(circle at 32% 24%, var(--illu-cloud-hi) 0%, var(--illu-cloud-mid) 46%, var(--illu-cloud-low-2) 100%);
+  --cloud-shadow-back: drop-shadow(0 6rpx 10rpx rgba(12, 12, 36, 0.12));
+  --cloud-shadow-front: drop-shadow(0 8rpx 16rpx rgba(8, 8, 28, 0.24));
+  --card-b: linear-gradient(145deg, rgba(91, 96, 145, 0.72), rgba(48, 52, 91, 0.82));
+  --card-c: linear-gradient(145deg, rgba(124, 91, 128, 0.70), rgba(62, 52, 94, 0.82));
+  --banner-bg: rgba(70, 65, 112, 0.58);
+  --tabbar-bg: rgba(24, 24, 48, 0.96);
+
+  overflow: hidden;
+  padding: 0 var(--gutter) var(--tabbar-space);
+}
+
+/* ---------- 顶栏 ---------- */
+
+.topbar {
+  height: 150rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  color: var(--fg-tertiary);
+  font-size: 18rpx;
+  letter-spacing: 4rpx;
+}
+
+.brand {
+  margin-top: 4rpx;
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.profile-button {
+  position: relative;
+  width: 300rpx;
+  height: 104rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg-on-light);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  opacity: 0.96;
+  overflow: visible;
+}
+
+.profile-button::before,
+.profile-button::after {
+  display: none;
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300rpx;
+  height: 104rpx;
+  pointer-events: none;
+}
+
+.cloud-back {
+  transform: translate(-6rpx, -10rpx) scale(0.96);
+  opacity: 0.78;
+  filter: var(--cloud-shadow-back);
+}
+
+.cloud-front {
+  transform: translate(8rpx, 8rpx);
+  filter: var(--cloud-shadow-front);
+}
+
+.cloud-base {
+  position: absolute;
+  bottom: 10rpx;
+  border-radius: 30rpx 32rpx 28rpx 30rpx;
+  background: var(--cloud-fill);
+  box-shadow: inset 0 -10rpx 18rpx rgba(150, 158, 204, 0.14);
+}
+
+.cloud-back .cloud-base {
+  left: 0;
+  width: 252rpx;
+  height: 52rpx;
+}
+
+.cloud-front .cloud-base {
+  left: 52rpx;
+  width: 240rpx;
+  height: 56rpx;
+}
+
+.cloud-lobe {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cloud-lobe-fill);
+}
+
+.cloud-back .cloud-lobe-1 { left: 6rpx; top: 18rpx; width: 76rpx; height: 76rpx; }
+.cloud-back .cloud-lobe-2 { left: 60rpx; top: 4rpx; width: 92rpx; height: 92rpx; }
+.cloud-back .cloud-lobe-3 { left: 136rpx; top: 14rpx; width: 82rpx; height: 82rpx; }
+.cloud-back .cloud-lobe-4 { left: 196rpx; top: 28rpx; width: 58rpx; height: 58rpx; }
+.cloud-front .cloud-lobe-1 { left: 58rpx; top: 26rpx; width: 78rpx; height: 78rpx; }
+.cloud-front .cloud-lobe-2 { left: 112rpx; top: 12rpx; width: 94rpx; height: 94rpx; }
+.cloud-front .cloud-lobe-3 { left: 188rpx; top: 22rpx; width: 80rpx; height: 80rpx; }
+.cloud-front .cloud-lobe-4 { left: 246rpx; top: 36rpx; width: 50rpx; height: 50rpx; }
+
+.profile-label {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding: 52rpx 4rpx 38rpx;
+}
+
+.hero-kicker {
+  margin-bottom: 18rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  letter-spacing: 2rpx;
+}
+
+.hero-title {
+  font-family: inherit;
+  font-size: var(--fs-hero);
+  line-height: 1.12;
+  letter-spacing: 2rpx;
+}
+
+/* ---------- 记梦主卡 ---------- */
+
+.record-card {
+  position: relative;
+  height: 270rpx;
+  box-sizing: border-box;
+  padding: 38rpx 36rpx 28rpx;
+  overflow: hidden;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: var(--radius-xl);
+  background: var(--grad-record);
+}
+
+.record-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.record-title {
+  color: var(--fg-1);
+  font-family: inherit;
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: 66rpx;
+}
+
+.record-note {
+  margin-top: 10rpx;
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+}
+
+.moon-wrap {
+  position: absolute;
+  right: 20rpx;
+  top: 14rpx;
+  width: 180rpx;
+  height: 180rpx;
+}
+
+.moon {
+  position: absolute;
+  right: 14rpx;
+  top: 12rpx;
+  width: 118rpx;
+  height: 118rpx;
+  border-radius: 50%;
+  background: var(--illu-moon);
+  box-shadow: var(--glow-moon);
+}
+
+.moon::after {
+  content: "";
+  position: absolute;
+  left: -28rpx;
+  top: -18rpx;
+  width: 118rpx;
+  height: 118rpx;
+  border-radius: 50%;
+  background: var(--illu-moon-shadow);
+}
+
+.moon-glow {
+  position: absolute;
+  right: -18rpx;
+  bottom: 2rpx;
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background: var(--illu-star);
+  box-shadow:
+    -54rpx 34rpx 0 rgba(255, 255, 255, 0.8),
+    -132rpx -20rpx 0 rgba(255, 255, 255, 0.5);
+}
+
+.record-button {
+  position: absolute;
+  z-index: 3;
+  left: 36rpx;
+  bottom: 28rpx;
+  width: 420rpx;
+  height: var(--btn-h-sm);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 20rpx;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  color: var(--fg-on-light);
+  font-size: var(--fs-body-lg);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pen {
+  flex: 0 0 auto;
+  margin-right: 12rpx;
+  color: var(--gold);
+}
+
+/* ---------- 最近梦境 ---------- */
+
+.section-heading {
+  height: 104rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4rpx 20rpx;
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+}
+
+.section-heading button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 44rpx;
+}
+
+.dream-list {
+  width: calc(100vw - 2 * var(--gutter));
+  white-space: nowrap;
+}
+
+.dream-card {
+  display: inline-flex;
+  width: 430rpx;
+  height: 310rpx;
+  box-sizing: border-box;
+  margin-right: var(--space-3);
+  padding: var(--card-pad-y) var(--card-pad-x) var(--space-3);
+  flex-direction: column;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: var(--radius-card);
+  white-space: normal;
+  background: var(--grad-card);
+  vertical-align: top;
+}
+
+.dream-card-1 { background: var(--card-b); }
+.dream-card-2 { background: var(--card-c); }
+
+.dream-date {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.dream-title {
+  margin-top: var(--space-3);
+  font-family: inherit;
+  font-size: var(--fs-title-lg);
+}
+
+.dream-summary {
+  height: 82rpx;
+  margin-top: 12rpx;
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  line-height: 38rpx;
+  overflow: hidden;
+}
+
+.dream-footer {
+  height: 68rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.arrow {
+  color: var(--fg-secondary);
+  font-size: 44rpx;
+  line-height: 44rpx;
+}
+
+/* ---------- 最近梦境空态 ---------- */
+
+.recent-empty {
+  padding: 34rpx var(--card-pad-x) 36rpx;
+  border: 2rpx dashed var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.recent-empty-note {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+}
+
+.recent-empty-cta {
+  margin-top: 16rpx;
+  color: var(--gold-soft);
+  font-size: var(--fs-body);
+}
+
+/* ---------- 梦境关键词 ---------- */
+
+.keyword-card {
+  margin-top: var(--space-4);
+  padding: 28rpx var(--card-pad-x) 30rpx;
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.keyword-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.keyword-title {
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+.range-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.range-item {
+  padding-bottom: 4rpx;
+  border-bottom: 2rpx solid transparent;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.range-item.active {
+  border-bottom-color: var(--gold);
+  color: var(--fg-1);
+}
+
+.keyword-tabs {
+  display: flex;
+  gap: 28rpx;
+  margin-top: 24rpx;
+}
+
+.keyword-tab {
+  position: relative;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+.keyword-tab.active {
+  color: var(--fg-1);
+}
+
+.keyword-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10rpx;
+  width: 24rpx;
+  height: 2rpx;
+  background: var(--gold);
+  transform: translateX(-50%);
+}
+
+.keyword-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12rpx;
+  margin-top: 26rpx;
+}
+
+.keyword-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60rpx;
+  padding: 0 18rpx;
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  transition: transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.keyword-pill-active {
+  transform: scale(0.97);
+  background: var(--surface-3);
+}
+
+.keyword-word {
+  color: var(--fg-body);
+  font-size: var(--fs-note);
+}
+
+.keyword-count {
+  color: var(--gold-soft);
+  font-size: var(--fs-caption);
+}
+
+.keyword-empty {
+  margin-top: 24rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+}
+
+/* ---------- 塔罗入口 ---------- */
+
+.tarot-banner {
+  height: 154rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-3);
+  padding: 26rpx var(--card-pad-x);
+  border: 2rpx solid var(--border-gold);
+  border-radius: var(--radius-card);
+  background: var(--banner-bg);
+}
+
+.tarot-symbol {
+  width: 86rpx;
+  height: 86rpx;
+  margin-right: 20rpx;
+  border: 2rpx solid rgba(199, 175, 116, 0.36);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 38rpx;
+  line-height: 82rpx;
+  text-align: center;
+}
+
+.tarot-title {
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+}
+
+.tarot-note {
+  margin-top: var(--space-1);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.tarot-banner .arrow {
+  margin-left: auto;
+}
+
+/* ---------- 工具入口 ---------- */
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+  margin-top: var(--space-3);
+}
+
+.tool-card {
+  padding: 22rpx 18rpx;
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  transition: transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.tool-card-active {
+  transform: scale(0.97);
+  background: var(--surface-2);
+}
+
+.tool-icon {
+  width: 56rpx;
+  height: 56rpx;
+  box-sizing: border-box;
+  border: 2rpx solid var(--border-gold);
+  border-radius: 50%;
+  color: var(--gold-soft);
+  font-size: 26rpx;
+  line-height: 52rpx;
+  text-align: center;
+}
+
+.tool-name {
+  margin-top: 18rpx;
+  font-size: var(--fs-note);
+}
+
+.tool-note {
+  margin-top: 6rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 底栏（安全区修正：不再用负偏移抵消） ---------- */
+
+.tabbar {
+  position: fixed;
+  z-index: var(--z-tabbar);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 18rpx 16rpx calc(16rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid var(--line-subtle);
+  background: var(--tabbar-bg);
+  backdrop-filter: blur(20rpx);
+}
+
+.tab {
+  min-height: 82rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-muted);
+  font-size: var(--fs-body);
+}
+
+.tab.active {
+  color: var(--fg-1);
+}
+
+.tab-icon {
+  height: 52rpx;
+  font-size: 40rpx;
+  line-height: 52rpx;
+}
+
+.person-icon {
+  position: relative;
+  font-size: 0;
+  line-height: 0;
+}
+
+.person-icon::before,
+.person-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.person-icon::before {
+  top: 6rpx;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+}
+
+.person-icon::after {
+  top: 28rpx;
+  width: 36rpx;
+  height: 20rpx;
+  border-radius: 18rpx 18rpx 6rpx 6rpx;
+}
+
+.tab view:last-child {
+  line-height: 30rpx;
+}

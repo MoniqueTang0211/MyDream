@@ -1,0 +1,74 @@
+<view class="app-page alarm-page">
+  <view class="status-safe"></view>
+
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">睡前闹钟</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="alarm-head">
+    <view class="alarm-title">把夜晚交给安静</view>
+    <view class="alarm-note">设一个就寝提醒和一个唤醒时间，让入睡与醒来都有节奏。</view>
+  </view>
+
+  <view class="time-card">
+    <picker class="time-picker" mode="time" value="{{bedTime}}" bindchange="onBedTime">
+      <view class="time-block">
+        <view class="time-label">就寝提醒</view>
+        <view class="time-value">{{bedTime}}</view>
+        <view class="time-unit">点击修改</view>
+      </view>
+    </picker>
+
+    <view class="time-divider"></view>
+
+    <picker class="time-picker" mode="time" value="{{wakeTime}}" bindchange="onWakeTime">
+      <view class="time-block">
+        <view class="time-label">唤醒时间</view>
+        <view class="time-value">{{wakeTime}}</view>
+        <view class="time-unit">点击修改</view>
+      </view>
+    </picker>
+  </view>
+
+  <view class="field-label">重复</view>
+  <view class="week-row">
+    <view
+      wx:for="{{weekdays}}"
+      wx:key="*this"
+      class="ui-chip week-chip {{selectedDays[index] ? 'is-selected' : ''}}"
+      data-index="{{index}}"
+      bindtap="toggleDay"
+    >{{item}}</view>
+  </view>
+
+  <view class="field-label">铃声</view>
+  <view class="ring-list">
+    <view
+      wx:for="{{ringtones}}"
+      wx:key="id"
+      class="ring-card {{ringtone === item.id ? 'is-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="selectRingtone"
+    >
+      <view class="ring-copy">
+        <view class="ring-name">{{item.name}}</view>
+        <view class="ring-note">{{item.note}}</view>
+      </view>
+      <view class="ring-check">{{ringtone === item.id ? '✓' : ''}}</view>
+    </view>
+  </view>
+
+  <view class="switch-row">
+    <view class="switch-copy">
+      <view class="switch-title">智能唤醒</view>
+      <view class="switch-note">在浅睡阶段提前唤醒（原型占位）</view>
+    </view>
+    <switch checked="{{smartWake}}" color="#C7AF74" bindchange="toggleSmartWake"/>
+  </view>
+
+  <view class="alarm-hint">小程序无法在后台常驻响铃。真机使用前，需要保持小程序在前台，或后续接入订阅消息提醒。</view>
+
+  <button class="primary-button" bindtap="saveAlarm">保存设置</button>
+</view>

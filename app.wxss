@@ -1,0 +1,312 @@
+/* ============================================================
+ * 梦境档案馆 · 全局设计 Token 与公共样式
+ * 规范见 docs/01-首版原型与视觉规范.md
+ * 约定：
+ * 1. 页面 wxss 只写页面私有样式，公共类与颜色/字号/间距一律用 token
+ * 2. 不自造新色值；确需新增先更新文档与下方 token
+ * 3. 自定义组件默认样式隔离，组件内使用变量需 styleIsolation: 'apply-shared'
+ * ============================================================ */
+
+page {
+  /* ---------- 基础夜色 ---------- */
+  --bg-base: #17182F;
+  --bg-deep: #12152A;
+  --bg-elevated: #24204A;
+  --bg-tarot: #110B29;
+  --bg-tarot-alt: #2A1B4D;
+  --bg-tarot-card: #21153D;
+
+  /* ---------- 文本 ---------- */
+  --fg-1: #F7F4EC;
+  --fg-strong: #FDFBF7;
+  --fg-on-light: #282742;
+  --fg-body: rgba(247, 244, 236, 0.72);
+  --fg-secondary: rgba(247, 244, 236, 0.66);
+  --fg-tertiary: rgba(247, 244, 236, 0.52);
+  --fg-muted: rgba(247, 244, 236, 0.44);
+  --fg-lavender: #B3A8D4;
+
+  /* ---------- 强调色 ---------- */
+  --gold: #C7AF74;
+  --gold-soft: #D6C89D;
+  --gold-bright: #F7D08A;
+  --gold-deep: #F2C166;
+  --purple-soft: #B9AED1;
+  --cream: #F7F3E8;
+
+  /* ---------- 插画（月亮 / 云 / 星点，仅 CSS 绘制使用） ---------- */
+  --illu-moon: #F4F0E8;
+  --illu-moon-shadow: #69618F;
+  --illu-cloud-hi: #FFFFFF;
+  --illu-cloud-mid: #F1F3FF;
+  --illu-cloud-low: #DDE2F8;
+  --illu-cloud-low-2: #D9DEF6;
+  --illu-star: #FFFFFF;
+
+  /* ---------- 面 / 线 ---------- */
+  --surface-1: rgba(247, 244, 236, 0.04);
+  --surface-2: rgba(247, 244, 236, 0.06);
+  --surface-3: rgba(247, 244, 236, 0.08);
+  --line-subtle: rgba(247, 244, 236, 0.06);
+  --line: rgba(247, 244, 236, 0.10);
+  --line-strong: rgba(247, 244, 236, 0.12);
+  --border-soft: rgba(199, 191, 224, 0.10);
+  --border-soft-2: rgba(199, 191, 224, 0.12);
+  --border-gold: rgba(199, 175, 116, 0.14);
+  --border-tarot: rgba(247, 208, 138, 0.55);
+  --border-active: rgba(185, 174, 209, 0.65);
+  --border-active-bg: rgba(185, 174, 209, 0.22);
+  --purple-wash: rgba(104, 91, 154, 0.28);
+
+  /* ---------- 渐变 ---------- */
+  --grad-page:
+    radial-gradient(circle at 82% 10%, rgba(147, 133, 192, 0.18), transparent 28%),
+    linear-gradient(155deg, #24204A 0%, #17182F 72%, #12152A 100%);
+  --grad-card: linear-gradient(145deg, rgba(104, 91, 154, 0.74), rgba(54, 54, 96, 0.82));
+  --grad-card-soft: linear-gradient(145deg, rgba(104, 91, 154, 0.66), rgba(54, 54, 96, 0.78));
+  --grad-record: linear-gradient(90deg, #45425F 0%, #32344F 100%);
+  --grad-tarot-page: linear-gradient(180deg, #110B29 0%, #2A1B4D 100%);
+  --grad-tarot-card: linear-gradient(135deg, #2A1B4D, #110B29);
+
+  /* ---------- 字体 ---------- */
+  --font-sans: "viewpage0-9", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --fs-caption: 20rpx;
+  --fs-note: 22rpx;
+  --fs-body: 24rpx;
+  --fs-body-lg: 26rpx;
+  --fs-lead: 28rpx;
+  --fs-title-sm: 30rpx;
+  --fs-title: 32rpx;
+  --fs-title-lg: 34rpx;
+  --fs-display: 42rpx;
+  --fs-hero: 68rpx;
+
+  /* ---------- 间距 / 圆角 / 尺寸 ---------- */
+  --space-1: 8rpx;
+  --space-2: 16rpx;
+  --space-3: 24rpx;
+  --space-4: 32rpx;
+  --space-5: 40rpx;
+  --space-6: 56rpx;
+  --gutter: 32rpx;
+  --gutter-wide: 40rpx;
+  --card-pad-y: 28rpx;
+  --card-pad-x: 30rpx;
+  --radius-xs: 8rpx;
+  --radius-sm: 12rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-card: 28rpx;
+  --radius-xl: 48rpx;
+  --radius-pill: 999rpx;
+  --radius-btn: 18rpx;
+  --radius-btn-tarot: 46rpx;
+  --status-safe: 72rpx;
+  --nav-h: 86rpx;
+  --btn-h: 92rpx;
+  --btn-h-sm: 82rpx;
+  --tabbar-h: 116rpx;
+  --tabbar-space: 188rpx;
+  --page-bottom: 60rpx;
+
+  /* ---------- 阴影 / 动效 / 层级 ---------- */
+  --shadow-card: 0 24rpx 60rpx rgba(6, 4, 22, 0.55);
+  --shadow-float: 0 10rpx 30rpx rgba(247, 208, 138, 0.38);
+  --glow-gold: 0 0 28rpx rgba(247, 208, 138, 0.55);
+  --glow-moon: 0 0 34rpx rgba(244, 240, 232, 0.26);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
+  --dur-ritual: 5s;
+  --z-content: 2;
+  --z-nav: 5;
+  --z-tabbar: 20;
+
+  min-height: 100vh;
+  background: var(--bg-base);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+textarea,
+text {
+  font-family: inherit;
+}
+
+button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 去掉小程序 button 默认边框，统一由类控制 */
+button::after {
+  border: 0;
+}
+
+/* ============================================================
+ * 页面骨架
+ * ============================================================ */
+
+.app-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--grad-page);
+  padding-bottom: var(--tabbar-space);
+}
+
+.status-safe {
+  height: var(--status-safe);
+}
+
+.nav {
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back {
+  width: 64rpx;
+  color: var(--fg-1);
+  font-family: inherit;
+  font-size: 56rpx;
+  line-height: 64rpx;
+}
+
+.nav-title {
+  color: var(--fg-1);
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+.nav-space {
+  width: 64rpx;
+}
+
+/* ============================================================
+ * 按钮
+ * ============================================================ */
+
+.primary-button {
+  height: var(--btn-h);
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--cream);
+  color: var(--fg-on-light);
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+}
+
+.secondary-button {
+  height: var(--btn-h);
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-4);
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--fg-1);
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+}
+
+/* ============================================================
+ * 标签 / 可选 chip
+ * ============================================================ */
+
+.ui-tag {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 44rpx;
+  padding: 0 18rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--fg-secondary);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+
+.ui-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 58rpx;
+  padding: 0 var(--space-3);
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--fg-secondary);
+  font-size: var(--fs-body);
+  line-height: 1;
+}
+
+.ui-chip.is-selected {
+  border-color: var(--border-active);
+  background: var(--border-active-bg);
+  color: #FFFFFF;
+}
+
+/* ============================================================
+ * 空态
+ * ============================================================ */
+
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 88rpx 0 80rpx;
+  text-align: center;
+}
+
+.ui-empty-icon {
+  position: relative;
+  width: 132rpx;
+  height: 132rpx;
+  margin-bottom: var(--space-4);
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: 50%;
+  background: var(--surface-1);
+}
+
+.ui-empty-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--cream);
+  opacity: 0.9;
+  transform: translate(-72%, -64%);
+  box-shadow: var(--glow-moon);
+}
+
+.ui-empty-title {
+  color: var(--fg-1);
+  font-size: var(--fs-body-lg);
+}
+
+.ui-empty-note {
+  margin-top: var(--space-2);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.6;
+}
+
+.ui-empty .secondary-button {
+  width: 320rpx;
+  height: var(--btn-h-sm);
+  margin-top: var(--space-5);
+  font-size: var(--fs-body-lg);
+}

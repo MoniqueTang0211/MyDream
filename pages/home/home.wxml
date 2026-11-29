@@ -1,0 +1,163 @@
+<view class="app-page home-page">
+  <view class="status-safe"></view>
+  <view class="topbar">
+    <view>
+      <view class="eyebrow">{{copy.brand.journal}}</view>
+      <view class="brand">{{copy.brand.archive}}</view>
+    </view>
+    <button class="profile-button" bindtap="openProfile">
+      <view class="cloud cloud-back">
+        <view class="cloud-base"></view>
+        <view class="cloud-lobe cloud-lobe-1"></view>
+        <view class="cloud-lobe cloud-lobe-2"></view>
+        <view class="cloud-lobe cloud-lobe-3"></view>
+        <view class="cloud-lobe cloud-lobe-4"></view>
+      </view>
+      <view class="cloud cloud-front">
+        <view class="cloud-base"></view>
+        <view class="cloud-lobe cloud-lobe-1"></view>
+        <view class="cloud-lobe cloud-lobe-2"></view>
+        <view class="cloud-lobe cloud-lobe-3"></view>
+        <view class="cloud-lobe cloud-lobe-4"></view>
+      </view>
+      <text class="profile-label">我</text>
+    </button>
+  </view>
+
+  <view class="hero">
+    <view class="hero-kicker">{{copy.home.kicker}}</view>
+    <view class="hero-title">{{copy.home.greetHello}}</view>
+    <view class="hero-title">{{copy.home.greetName}}</view>
+  </view>
+
+  <view class="record-card">
+    <view class="moon-wrap">
+      <view class="moon"></view>
+      <view class="moon-glow"></view>
+    </view>
+    <view class="record-copy">
+      <view class="record-title">{{copy.home.recordCardTitle}}</view>
+      <view class="record-note">{{copy.home.recordNote}}</view>
+    </view>
+    <button class="record-button" bindtap="openRecord">
+      <text class="pen">✦</text>
+      <text>{{copy.home.recordCta}}</text>
+    </button>
+  </view>
+
+  <view class="section-heading">
+    <view>{{copy.home.recent}}</view>
+    <button bindtap="openArchive">{{copy.home.viewAll}}</button>
+  </view>
+
+  <view wx:if="{{!hasDreams}}" class="recent-empty">
+    <view class="recent-empty-note">{{copy.dream.emptyNote}}</view>
+    <view class="recent-empty-cta" bindtap="openRecord">{{copy.dream.emptyCta}} ›</view>
+  </view>
+
+  <scroll-view wx:else class="dream-list" scroll-x="true" enhanced="true" show-scrollbar="false">
+    <view
+      wx:for="{{recentDreams}}"
+      wx:key="id"
+      class="dream-card dream-card-{{index % 3}}"
+      data-id="{{item.id}}"
+      bindtap="openResult"
+    >
+      <view class="dream-date">{{item.dateLabel}}</view>
+      <view class="dream-title">{{item.title}}</view>
+      <view class="dream-summary">{{item.summary}}</view>
+      <view class="dream-footer">
+        <view class="ui-tag">{{item.mood}}</view>
+        <view class="arrow">›</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="keyword-card">
+    <view class="keyword-head">
+      <view class="keyword-title">{{copy.home.keywordTitle}}</view>
+      <view class="range-row">
+        <view
+          wx:for="{{ranges}}"
+          wx:key="id"
+          class="range-item {{range === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="switchRange"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="keyword-tabs">
+      <view
+        wx:for="{{keywordTabs}}"
+        wx:key="id"
+        class="keyword-tab {{activeType === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="switchKeywordType"
+      >{{item.name}}</view>
+    </view>
+
+    <view wx:if="{{keywordList.length}}" class="keyword-grid">
+      <view
+        wx:for="{{keywordList}}"
+        wx:key="word"
+        class="keyword-pill"
+        hover-class="keyword-pill-active"
+        data-word="{{item.word}}"
+        bindtap="openArchiveByKeyword"
+      >
+        <text class="keyword-word">{{item.word}}</text>
+        <text class="keyword-count">{{item.count}}</text>
+      </view>
+    </view>
+    <view wx:else class="keyword-empty">
+      {{hasDreams ? '这段时间还没有重复出现的意象。' : '记下几个梦，这里会慢慢长出线索。'}}
+    </view>
+  </view>
+
+  <view class="tarot-banner" bindtap="openTarot">
+    <view class="tarot-symbol">✦</view>
+    <view>
+      <view class="tarot-title">{{copy.home.tarotTitle}}</view>
+      <view class="tarot-note">{{copy.home.tarotNote}}</view>
+    </view>
+    <view class="arrow">›</view>
+  </view>
+
+  <view class="tools">
+    <view class="tool-card" hover-class="tool-card-active" bindtap="openAlarm">
+      <view class="tool-icon">◷</view>
+      <view class="tool-name">睡前闹钟</view>
+      <view class="tool-note">温柔唤醒</view>
+    </view>
+    <view class="tool-card" hover-class="tool-card-active" bindtap="openSleep">
+      <view class="tool-icon">♪</view>
+      <view class="tool-name">助眠音乐</view>
+      <view class="tool-note">雨夜与海</view>
+    </view>
+    <view class="tool-card" hover-class="tool-card-active" bindtap="openSquare">
+      <view class="tool-icon">✧</view>
+      <view class="tool-name">{{copy.home.squareTitle}}</view>
+      <view class="tool-note">示例梦境</view>
+    </view>
+  </view>
+
+  <view class="tabbar">
+    <view class="tab active">
+      <view class="tab-icon">⌂</view>
+      <view>首页</view>
+    </view>
+    <view class="tab" bindtap="openArchive">
+      <view class="tab-icon">▣</view>
+      <view>梦境</view>
+    </view>
+    <view class="tab" bindtap="openTarot">
+      <view class="tab-icon">✦</view>
+      <view>{{copy.home.tabTarot}}</view>
+    </view>
+    <view class="tab" bindtap="openProfile">
+      <view class="tab-icon person-icon"></view>
+      <view>我的</view>
+    </view>
+  </view>
+</view>

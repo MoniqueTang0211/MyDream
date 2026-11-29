@@ -1,0 +1,40 @@
+<view class="app-page archive-page">
+  <view class="status-safe"></view>
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">梦境档案</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="archive-head">
+    <view class="archive-title">梦境日记</view>
+    <view class="archive-count">共 {{dreams.length}} 条记录</view>
+  </view>
+
+  <view wx:if="{{keyword}}" class="filter-row">
+    <view class="filter-label">筛选：{{keyword}}</view>
+    <view class="filter-clear" bindtap="clearKeyword">清除</view>
+  </view>
+
+  <block wx:if="{{empty}}">
+    <view class="ui-empty">
+      <view class="ui-empty-icon"></view>
+      <view class="ui-empty-title">{{keyword ? '没有找到相关的梦' : '还没有梦境记录'}}</view>
+      <view class="ui-empty-note">{{keyword ? '换一个关键词试试，或者先记录新的梦。' : copy.dream.emptyNote}}</view>
+      <button wx:if="{{!keyword}}" class="secondary-button" bindtap="openRecord">{{copy.dream.emptyCta}}</button>
+    </view>
+  </block>
+
+  <view
+    wx:for="{{dreams}}"
+    wx:key="id"
+    class="archive-card"
+    hover-class="archive-card-active"
+    data-id="{{item.id}}"
+    bindtap="openResult"
+  >
+    <view class="archive-date">{{item.dateLabel}}</view>
+    <view class="archive-name">{{item.title}}</view>
+    <view class="archive-summary">{{item.summary}}</view>
+  </view>
+</view>

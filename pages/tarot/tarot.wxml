@@ -1,0 +1,103 @@
+<view class="app-page tarot-page">
+  <view class="starfield">
+    <view
+      wx:for="{{stars}}"
+      wx:key="id"
+      class="star {{item.gold ? 'gold' : ''}} {{item.animated ? '' : 'star-static'}}"
+      style="width:{{item.size}}rpx;height:{{item.size}}rpx;left:{{item.left}}%;top:{{item.top}}%;opacity:{{item.opacity}};animation-delay:{{item.delay}}s;"
+    ></view>
+  </view>
+
+  <view class="status-safe"></view>
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">{{copy.tarot.nav}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="tarot-main">
+    <view class="tarot-heading">
+      <text wx:if="{{state === 'initial'}}">{{copy.tarot.headingInitial}}</text>
+      <text wx:elif="{{state === 'spread'}}">{{copy.tarot.headingSpread}}</text>
+      <text wx:elif="{{state === 'fanOut'}}">{{copy.tarot.headingFan}}</text>
+    </view>
+
+    <view class="orb-stage {{state === 'initial' || state === 'connecting' ? 'is-large' : 'is-small'}} {{state === 'connecting' ? 'is-connecting' : ''}}">
+      <view class="orb-halo"></view>
+      <view class="orb">
+        <view wx:if="{{state === 'connecting'}}" class="vortex-layer">
+          <view class="vortex-blob vortex-pink"></view>
+          <view class="vortex-blob vortex-gold"></view>
+        </view>
+      </view>
+
+      <view wx:if="{{state === 'connecting'}}" class="particle-field">
+        <view
+          wx:for="{{burstParticles}}"
+          wx:key="id"
+          class="particle burst particle-dir-{{item.dir}}"
+          style="animation-delay:{{item.delay}}s;"
+        >
+          <view class="particle-dot {{item.gold ? 'gold' : ''}}" style="width:{{item.size}}rpx;height:{{item.size}}rpx;"></view>
+        </view>
+        <view
+          wx:for="{{inflowParticles}}"
+          wx:key="id"
+          class="particle inflow particle-dir-{{item.dir}}"
+          style="animation-delay:{{item.delay}}s;"
+        >
+          <view class="particle-dot {{item.pink ? 'pink' : 'gold'}}" style="width:{{item.size}}rpx;height:{{item.size}}rpx;"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="tarot-content">
+      <view wx:if="{{state === 'connecting'}}" class="connecting-panel">
+        <view class="connecting-note">{{copy.tarot.connecting}}</view>
+        <view class="skip-button" bindtap="onSkipConnect">{{copy.tarot.skip}}</view>
+      </view>
+
+      <view wx:if="{{state === 'initial'}}" class="initial-panel">
+        <button class="connect-button" hover-class="connect-button-active" bindtap="onConnect">{{copy.tarot.connect}}</button>
+      </view>
+
+      <view wx:elif="{{state === 'spread'}}" class="spread-list">
+        <view
+          wx:for="{{spreads}}"
+          wx:key="id"
+          class="spread-card {{activeSpread === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onSelectSpread"
+        >
+          <view class="spread-copy">
+            <view class="spread-name">{{item.name}}</view>
+            <view class="spread-desc">{{item.desc}}</view>
+          </view>
+          <view class="spread-count">{{item.cards}}</view>
+        </view>
+      </view>
+
+      <view wx:elif="{{state === 'fanOut'}}" class="fan-stage">
+        <view class="fan-progress">{{selectedCount}} / {{requiredCount}}</view>
+        <view
+          wx:for="{{fanCards}}"
+          wx:key="id"
+          class="fan-card-slot"
+          style="width:{{item.width}}rpx;height:{{item.height}}rpx;bottom:{{item.bottom}}rpx;z-index:{{item.zIndex}};transform:translateX(-50%) rotate({{item.rotate}}deg);transform-origin:{{item.origin}};"
+        >
+          <view
+            class="fan-card {{item.selected ? 'selected' : ''}}"
+            data-index="{{index}}"
+            bindtap="onCardTap"
+            style="animation-delay:{{item.delay}}s;"
+          >
+            <view class="fan-card-inner">
+              <view class="fan-card-ring"></view>
+            </view>
+          </view>
+        </view>
+        <view class="fan-hint">{{requiredCount > 1 ? copy.tarot.hintThree : copy.tarot.hintOne}}</view>
+      </view>
+    </view>
+  </view>
+</view>

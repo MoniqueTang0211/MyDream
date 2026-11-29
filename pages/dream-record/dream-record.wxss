@@ -1,0 +1,55 @@
+/* 记录梦境：导航、按钮、情绪 chip 由 app.wxss 提供，本页只保留表单 */
+
+.inner-page {
+  padding: 0 var(--gutter) var(--page-bottom);
+}
+
+.form {
+  padding-top: 44rpx;
+}
+
+.field-label {
+  margin: 34rpx 4rpx 18rpx;
+  color: var(--fg-body);
+  font-size: var(--fs-body);
+}
+
+.title-input,
+.dream-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--fg-1);
+  font-size: var(--fs-lead);
+}
+
+.title-input {
+  height: var(--btn-h);
+  padding: 0 var(--space-4);
+}
+
+.dream-input {
+  height: 360rpx;
+  padding: 26rpx var(--space-4);
+  line-height: 44rpx;
+}
+
+.privacy-note {
+  margin: 14rpx 4rpx 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
+.moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* 页面级按钮间距（尺寸与配色继承 app.wxss） */
+.primary-button {
+  margin-top: 52rpx;
+}

@@ -1,0 +1,22 @@
+# WeChat Developer Tools local settings
+/project.private.config.json
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Secrets, credentials, and private keys
+/secrets/
+/secret/
+/credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*

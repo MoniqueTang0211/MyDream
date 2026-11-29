@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/dream-record/dream-record",
+    "pages/dream-result/dream-result",
+    "pages/archive/archive",
+    "pages/tarot/tarot",
+    "pages/tarot-result/tarot-result",
+    "pages/alarm/alarm",
+    "pages/sleep/sleep",
+    "pages/square/square",
+    "pages/dream-card/dream-card",
+    "pages/privacy/privacy",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundTextStyle": "light",
+    "backgroundColor": "#17182F",
+    "navigationBarTextStyle": "white"
+  },
+  "__usePrivacyCheck__": true,
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

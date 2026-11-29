@@ -1,0 +1,47 @@
+<view class="app-page result-page">
+  <view class="status-safe"></view>
+  <view class="nav">
+    <view class="back" bindtap="goHome">‹</view>
+    <view class="nav-title">{{copy.dream.resultNav}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <block wx:if="{{hasDream}}">
+    <view class="summary-card">
+      <view class="date">{{dream.dateLabel}}</view>
+      <view class="title">{{dream.title}}</view>
+      <view class="summary">{{dream.summary}}</view>
+    </view>
+
+    <view wx:if="{{dream.themes.length}}" class="theme-row">
+      <view wx:for="{{dream.themes}}" wx:key="*this" class="theme">{{item}}</view>
+    </view>
+
+    <view wx:if="{{dream.symbols.length}}" class="symbol-block">
+      <view class="block-label">梦里的意象</view>
+      <view class="symbol-row">
+        <view wx:for="{{dream.symbols}}" wx:key="*this" class="ui-tag">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="reading">
+      <view class="reading-title">{{copy.dream.readingTitle}}</view>
+      <view class="reading-copy">{{dream.reading}}</view>
+      <view class="source-note">{{copy.dream.sourceLocal}}</view>
+    </view>
+
+    <view class="notice">{{copy.disclaimer}}</view>
+
+    <view class="actions">
+      <button class="primary-button" bindtap="openCard">{{copy.dream.cardCta}}</button>
+      <button class="secondary-button" bindtap="recordAgain">{{copy.dream.recordAgain}}</button>
+      <view class="ghost-link" bindtap="goHome">{{copy.dream.backHome}}</view>
+    </view>
+  </block>
+
+  <view wx:else class="ui-empty">
+    <view class="ui-empty-icon"></view>
+    <view class="ui-empty-title">还没有可以回看的梦</view>
+    <view class="ui-empty-note">先记录一个梦，这里会出现它的线索。</view>
+  </view>
+</view>

@@ -1,0 +1,55 @@
+<view class="app-page tarot-result-page">
+  <view class="status-safe"></view>
+  <view class="nav">
+    <view class="back" bindtap="goHome">‹</view>
+    <view class="nav-title">{{copy.tarot.resultNav}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <block wx:if="{{hasReading}}">
+    <view class="result-head">
+      <view class="result-kicker">{{reading.spreadName}} · {{reading.cards.length}} 张</view>
+      <view class="result-title">{{copy.tarot.resultTitle}}</view>
+    </view>
+
+    <view class="card-row">
+      <view wx:for="{{reading.cards}}" wx:key="cardId" class="mini-card">
+        <view class="mini-number">{{item.number}}</view>
+        <view class="mini-symbol">{{item.symbol}}</view>
+        <view class="mini-name">{{item.name}}</view>
+        <view class="mini-position">{{item.positionLabel}}</view>
+      </view>
+    </view>
+
+    <view wx:for="{{reading.cards}}" wx:key="cardId" class="meaning-block">
+      <view class="meaning-head">
+        <text class="meaning-position">{{item.positionLabel}}</text>
+        <text class="meaning-name">{{item.name}}</text>
+      </view>
+      <view class="meaning-keywords">
+        <view wx:for="{{item.keywords}}" wx:key="*this" wx:for-item="word" class="ui-tag">{{word}}</view>
+      </view>
+      <view class="meaning-copy">{{item.light}}</view>
+      <view class="meaning-shadow">{{item.shadow}}</view>
+    </view>
+
+    <view class="summary-block">
+      <view class="summary-title">把这组牌放在一起</view>
+      <view class="summary-copy">{{reading.summary}}</view>
+    </view>
+
+    <view class="notice">{{copy.disclaimer}}</view>
+
+    <view class="actions">
+      <button class="primary-button" bindtap="drawAgain">{{copy.tarot.again}}</button>
+      <button class="secondary-button" bindtap="goHome">{{copy.tarot.home}}</button>
+    </view>
+  </block>
+
+  <view wx:else class="ui-empty">
+    <view class="ui-empty-icon"></view>
+    <view class="ui-empty-title">没有找到这次抽牌</view>
+    <view class="ui-empty-note">回到抽牌页，重新选一次牌阵。</view>
+    <button class="secondary-button" bindtap="drawAgain">去抽牌</button>
+  </view>
+</view>

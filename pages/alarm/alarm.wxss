@@ -1,0 +1,179 @@
+/* 睡前闹钟：静态原型，导航/按钮/chip 复用 app.wxss */
+
+.alarm-page {
+  padding: 0 var(--gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom));
+}
+
+.alarm-head {
+  margin: 42rpx 4rpx var(--space-4);
+}
+
+.alarm-title {
+  font-size: var(--fs-display);
+  line-height: 1.3;
+}
+
+.alarm-note {
+  margin-top: 14rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+}
+
+/* ---------- 时间 ---------- */
+
+.time-card {
+  display: flex;
+  align-items: stretch;
+  padding: 30rpx 8rpx;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: var(--radius-card);
+  background: var(--purple-wash);
+}
+
+.time-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.time-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6rpx 0;
+}
+
+.time-label {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+  letter-spacing: 2rpx;
+}
+
+.time-value {
+  margin-top: var(--space-2);
+  color: var(--fg-1);
+  font-size: 62rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  line-height: 1.1;
+}
+
+.time-unit {
+  margin-top: 10rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.time-divider {
+  width: 2rpx;
+  margin: 18rpx 8rpx;
+  background: var(--line);
+}
+
+/* ---------- 重复 ---------- */
+
+.field-label {
+  margin: 40rpx 4rpx 18rpx;
+  color: var(--fg-body);
+  font-size: var(--fs-body);
+}
+
+.week-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.week-chip {
+  flex: 1;
+  padding: 0;
+  font-size: var(--fs-note);
+}
+
+/* ---------- 铃声 ---------- */
+
+.ring-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.ring-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 24rpx var(--card-pad-x);
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.ring-card.is-active {
+  border-color: var(--border-active);
+  background: var(--border-active-bg);
+}
+
+.ring-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.ring-name {
+  font-size: var(--fs-body-lg);
+}
+
+.ring-note {
+  margin-top: 8rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.ring-check {
+  width: 44rpx;
+  color: var(--gold-soft);
+  font-size: var(--fs-lead);
+  text-align: right;
+}
+
+/* ---------- 智能唤醒 ---------- */
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+  padding: 26rpx var(--card-pad-x);
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+
+.switch-copy {
+  flex: 1;
+  min-width: 0;
+  margin-right: var(--space-3);
+}
+
+.switch-title {
+  font-size: var(--fs-body-lg);
+}
+
+.switch-note {
+  margin-top: 8rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 说明与保存 ---------- */
+
+.alarm-hint {
+  margin: var(--space-4) 4rpx 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+}
+
+.alarm-page .primary-button {
+  margin-top: var(--space-5);
+}

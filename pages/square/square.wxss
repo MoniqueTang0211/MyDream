@@ -1,0 +1,129 @@
+/* 梦境广场（只读示例） */
+
+.square-page {
+  padding: 0 var(--gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom));
+}
+
+.square-head {
+  margin: 40rpx 4rpx 0;
+}
+
+.square-title {
+  font-size: var(--fs-display);
+  line-height: 1.35;
+}
+
+.square-intro {
+  margin-top: 14rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+}
+
+/* ---------- 排序 ---------- */
+
+.sort-row {
+  display: flex;
+  gap: 30rpx;
+  margin: var(--space-4) 4rpx var(--space-3);
+}
+
+.sort-item {
+  padding-bottom: 6rpx;
+  border-bottom: 2rpx solid transparent;
+  color: var(--fg-muted);
+  font-size: var(--fs-note);
+}
+
+.sort-item.active {
+  border-bottom-color: var(--gold);
+  color: var(--fg-1);
+}
+
+/* ---------- 卡片 ---------- */
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.post-card {
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.post-top {
+  display: flex;
+  align-items: center;
+}
+
+.post-avatar {
+  width: 68rpx;
+  height: 68rpx;
+  margin-right: 16rpx;
+  flex: 0 0 auto;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: 50%;
+  background: var(--purple-wash);
+  color: var(--gold-soft);
+  font-size: var(--fs-body);
+  line-height: 64rpx;
+  text-align: center;
+}
+
+.post-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-name {
+  color: var(--fg-body);
+  font-size: var(--fs-note);
+}
+
+.post-time {
+  margin-top: 4rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.post-badge {
+  height: 40rpx;
+  padding: 0 14rpx;
+  border: 2rpx solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  color: var(--gold-soft);
+  font-size: 18rpx;
+  line-height: 36rpx;
+}
+
+.post-summary {
+  margin-top: 20rpx;
+  color: var(--fg-body);
+  font-size: var(--fs-body-lg);
+  line-height: 44rpx;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+
+.post-counts {
+  display: flex;
+  gap: 20rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.square-foot {
+  margin-top: var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  text-align: center;
+}

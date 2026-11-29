@@ -1,0 +1,30 @@
+<view class="app-page inner-page">
+  <view class="status-safe"></view>
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">{{copy.dream.recordNav}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="form">
+    <view class="field-label">{{copy.dream.titleLabel}}</view>
+    <input class="title-input" value="{{title}}" bindinput="setTitle" placeholder="{{copy.dream.titlePlaceholder}}" maxlength="20"/>
+
+    <view class="field-label">{{copy.dream.contentLabel}}</view>
+    <textarea class="dream-input" value="{{content}}" bindinput="setContent" placeholder="{{copy.dream.contentPlaceholder}}" maxlength="500"/>
+    <view class="privacy-note">默认仅自己可见，不会上传到任何服务器。</view>
+
+    <view class="field-label">{{copy.dream.moodLabel}}</view>
+    <view class="moods">
+      <view
+        wx:for="{{moods}}"
+        wx:key="*this"
+        class="ui-chip {{mood == item ? 'is-selected' : ''}}"
+        data-mood="{{item}}"
+        bindtap="setMood"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <button class="primary-button" bindtap="saveDream">{{copy.dream.saveAndRead}}</button>
+</view>

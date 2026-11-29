@@ -1,0 +1,38 @@
+<view class="app-page profile-page">
+  <view class="status-safe"></view>
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">我的</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="profile-card">
+    <view class="avatar">梦</view>
+    <view class="profile-copy">
+      <view class="profile-name">梦境旅人</view>
+      <view class="profile-note">记录今晚的奇遇</view>
+    </view>
+    <view class="profile-badge">本地模式</view>
+  </view>
+
+  <view class="menu">
+    <view class="menu-row" hover-class="menu-row-active" bindtap="openArchive">
+      <text>梦境档案</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" hover-class="menu-row-active" bindtap="openSquare">
+      <text>梦境广场</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" hover-class="menu-row-active" bindtap="openPrivacy">
+      <text>隐私与数据</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" hover-class="menu-row-active" bindtap="showAbout">
+      <text>关于梦境档案馆</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="profile-foot">没有账号，没有上传。梦里的事，先留在这台设备上。</view>
+</view>

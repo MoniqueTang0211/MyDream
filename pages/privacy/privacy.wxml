@@ -1,0 +1,47 @@
+<view class="app-page privacy-page">
+  <view class="status-safe"></view>
+
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">{{copy.privacy.title}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="privacy-head">
+    <view class="privacy-title">你的梦，先属于你</view>
+    <view class="privacy-note">当前版本没有云端账号，所有内容只保存在这台设备上。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">保存了什么</view>
+    <view class="section-copy">梦境标题与内容、当时的情绪、由本地知识库整理出的主题与意象、抽牌记录、梦境卡每周配额，以及睡前闹钟的时间与铃声偏好。全部存放在微信本地存储中。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">没有做什么</view>
+    <view class="section-copy">当前版本没有网络请求，不上传梦境，不读取通讯录，不做用户画像，也不会把内容用于训练。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">关于相册</view>
+    <view class="section-copy">只有你点击「保存到相册」时，才会申请相册写入权限，用于保存当次生成的梦境卡。不会读取相册中的任何照片，也不会把这张图上传。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">关于 AI</view>
+    <view class="section-copy">本版本的解读与梦境卡均由本地知识库与模板生成，未调用任何大模型，也不存在 AI 生成图片。未来若开放 AI，会在使用前单独说明并取得同意。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">梦境广场</view>
+    <view class="section-copy">广场目前只展示虚构的示例内容，不开放发布、点赞与评论，也不会收集你输入的文字。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">删除数据</view>
+    <view class="section-copy">你可以随时清除本机的全部梦境、抽牌记录、梦境卡配额与闹钟设置。清除后无法恢复，也不会影响微信账号本身。</view>
+    <button class="secondary-button danger" bindtap="clearData">清除本地梦境数据</button>
+  </view>
+
+  <view class="privacy-disclaimer">{{copy.disclaimer}}</view>
+</view>

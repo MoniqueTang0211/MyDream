@@ -1,0 +1,77 @@
+<view class="app-page sleep-page">
+  <view class="status-safe"></view>
+
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">助眠音乐</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="sleep-head">
+    <view class="sleep-title">让声音把夜铺开</view>
+    <view class="sleep-note">选一个声景，播到睡着为止。音频为占位，接入前仅演示交互。</view>
+  </view>
+
+  <scroll-view class="scene-scroll" scroll-x="true" enhanced="true" show-scrollbar="false">
+    <view
+      wx:for="{{scenes}}"
+      wx:key="id"
+      class="ui-chip scene-chip {{scene === item.id ? 'is-selected' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="selectScene"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <view class="field-label">今晚的声景</view>
+
+  <view class="track-list">
+    <view
+      wx:for="{{visibleTracks}}"
+      wx:key="id"
+      class="track-card {{currentId === item.id ? 'is-current' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="selectTrack"
+    >
+      <view class="track-cover track-cover-{{item.tone}}">
+        <view class="track-moon"></view>
+      </view>
+      <view class="track-copy">
+        <view class="track-name">{{item.name}}</view>
+        <view class="track-meta">{{item.duration}} · {{item.plays}} 次播放</view>
+      </view>
+      <view class="track-play">{{currentId === item.id && playing ? '❚❚' : '▶'}}</view>
+    </view>
+  </view>
+
+  <view class="player">
+    <view class="player-top">
+      <view class="player-copy">
+        <view class="player-title">{{currentTrack.name}}</view>
+        <view class="player-meta">{{timerLabel}}</view>
+      </view>
+      <view class="player-toggle" bindtap="togglePlay">{{playing ? '❚❚' : '▶'}}</view>
+    </view>
+
+    <slider
+      class="player-slider"
+      min="0"
+      max="100"
+      value="{{progress}}"
+      activeColor="#C7AF74"
+      backgroundColor="rgba(247,244,236,0.14)"
+      block-color="#F7F3E8"
+      block-size="12"
+      bindchange="onSeek"
+    />
+
+    <view class="timer-row">
+      <view
+        wx:for="{{timers}}"
+        wx:key="value"
+        class="timer-chip {{timer === item.value ? 'is-selected' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="setTimer"
+      >{{item.label}}</view>
+    </view>
+  </view>
+</view>

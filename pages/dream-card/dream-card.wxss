@@ -1,0 +1,180 @@
+/* 梦境卡：Canvas 预览与模板选择 */
+
+.card-page {
+  padding: 0 var(--gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom));
+}
+
+.card-head {
+  margin: 30rpx 4rpx 26rpx;
+}
+
+.card-title {
+  font-size: var(--fs-display);
+  line-height: 1.3;
+}
+
+.card-quota {
+  margin-top: 12rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+/* ---------- 预览 ---------- */
+
+.preview-wrap {
+  width: 600rpx;
+  margin: 0 auto;
+  padding: 12rpx;
+  border: 2rpx solid var(--border-gold);
+  border-radius: 36rpx;
+  background: var(--surface-1);
+  box-shadow: 0 24rpx 60rpx rgba(6, 4, 22, 0.45);
+  transition: transform var(--dur-base) ease, box-shadow var(--dur-base) ease;
+}
+
+/* 生成完成后预览轻微上浮，给一次明确的"完成"反馈 */
+.preview-wrap.is-generated {
+  transform: translateY(-8rpx);
+  box-shadow: 0 34rpx 72rpx rgba(6, 4, 22, 0.55);
+}
+
+.dream-canvas {
+  display: block;
+  width: 576rpx;
+  height: 768rpx;
+  border-radius: 26rpx;
+}
+
+/* ---------- 模板 ---------- */
+
+.template-row {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+  margin-top: var(--space-4);
+}
+
+.template-chip {
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+.template-chip.is-active {
+  border-color: var(--border-gold);
+  background: var(--surface-2);
+  color: var(--fg-1);
+}
+
+.template-dot {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+}
+
+.template-dot-night-sea {
+  background: linear-gradient(145deg, #2A2F63, #0C0E20);
+}
+
+.template-dot-cloud {
+  background: linear-gradient(145deg, #4A4275, #121228);
+}
+
+.template-dot-forest {
+  background: linear-gradient(145deg, #2C4A48, #0C131E);
+}
+
+.template-name {
+  line-height: 1;
+}
+
+/* ---------- 说明与操作 ---------- */
+
+.card-note {
+  margin: var(--space-3) 6rpx 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+  text-align: center;
+}
+
+.card-page .primary-button {
+  margin-top: var(--space-4);
+}
+
+.card-page .secondary-button {
+  margin-top: var(--space-2);
+}
+
+.quota-note {
+  margin-top: 20rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+/* ---------- 隐私授权弹窗 ---------- */
+
+.privacy-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(6, 4, 22, 0.76);
+}
+
+.privacy-panel {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 44rpx var(--gutter) calc(40rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid var(--border-gold);
+  border-radius: 32rpx 32rpx 0 0;
+  background: linear-gradient(180deg, #24204A 0%, #17182F 100%);
+  animation: privacy-rise var(--dur-base) ease both;
+}
+
+@keyframes privacy-rise {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.privacy-panel-title {
+  color: var(--fg-1);
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+.privacy-panel-copy {
+  margin-top: var(--space-3);
+  color: var(--fg-secondary);
+  font-size: var(--fs-body);
+  line-height: 1.8;
+}
+
+.privacy-agree {
+  margin-top: var(--space-5);
+}
+
+.privacy-cancel {
+  margin-top: var(--space-3);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  text-align: center;
+}

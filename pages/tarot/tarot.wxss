@@ -1,0 +1,617 @@
+/* 塔罗抽牌：配色为塔罗专属金色体系，局部变量定义在 page 上 */
+
+page {
+  background: var(--bg-tarot);
+
+  /* 本页专属变量：塔罗金色 / 水晶球 / 粒子 */
+  --tarot-nav-text: rgba(253, 251, 247, 0.72);
+  --tarot-cyan-hi: #A8E6DF;
+  --tarot-cyan-mid: #80D0C7;
+  --tarot-cyan-deep: #4CA1AF;
+  --tarot-cyan-dark: #2C6676;
+  --tarot-halo: rgba(128, 208, 199, 0.24);
+  --tarot-halo-soft: rgba(128, 208, 199, 0.08);
+  --tarot-halo-glow: rgba(128, 208, 199, 0.55);
+  --tarot-pink-glow: rgba(255, 160, 180, 0.28);
+  --tarot-star-gold: #FFE066;
+  --tarot-particle-pink: #FFA0B4;
+  --tarot-selected-glow: rgba(247, 208, 138, 0.85);
+  --tarot-card-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.5);
+}
+
+.tarot-page {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 0 var(--gutter-wide) calc(40rpx + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  background: var(--grad-tarot-page);
+}
+
+/* ---------- 星点背景 ---------- */
+
+.starfield {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--illu-star);
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+.star.gold {
+  background: var(--tarot-star-gold);
+  box-shadow: 0 0 8rpx rgba(255, 224, 102, 0.8);
+}
+
+.star-static {
+  animation: none;
+}
+
+/* ---------- 导航：仅覆盖塔罗页差异 ---------- */
+
+.nav {
+  position: relative;
+  z-index: var(--z-nav);
+}
+
+.back {
+  color: var(--fg-strong);
+  text-align: left;
+}
+
+.nav-title {
+  color: var(--tarot-nav-text);
+  font-size: var(--fs-body-lg);
+  font-weight: 500;
+  letter-spacing: 6rpx;
+}
+
+/* ---------- 主区 ---------- */
+
+.tarot-main {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100vh - var(--status-safe) - var(--nav-h) - env(safe-area-inset-bottom));
+  padding-top: 8rpx;
+}
+
+.tarot-heading {
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-strong);
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  text-align: center;
+  animation: fadeUp var(--dur-slow) ease both;
+}
+
+/* ---------- 水晶球 ---------- */
+
+.orb-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: height 1s cubic-bezier(.4, 0, .2, 1), margin 1s cubic-bezier(.4, 0, .2, 1);
+}
+
+.orb-stage.is-large {
+  height: 520rpx;
+  margin: 20rpx 0 70rpx;
+}
+
+.orb-stage.is-small {
+  height: 210rpx;
+  margin: 0 0 24rpx;
+}
+
+.orb-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 470rpx;
+  height: 470rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tarot-halo) 0%, var(--tarot-halo-soft) 44%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: width 1s ease, height 1s ease;
+}
+
+.is-small .orb-halo {
+  width: 220rpx;
+  height: 220rpx;
+}
+
+.orb {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), transparent 38%),
+    radial-gradient(circle at 38% 34%, var(--tarot-cyan-hi) 0%, var(--tarot-cyan-mid) 24%, var(--tarot-cyan-deep) 58%, var(--tarot-cyan-dark) 100%);
+  box-shadow:
+    inset 0 0 40rpx rgba(255, 255, 255, 0.45),
+    0 0 60rpx var(--tarot-halo-glow);
+  overflow: hidden;
+  transition: width 1s cubic-bezier(.4, 0, .2, 1), height 1s cubic-bezier(.4, 0, .2, 1);
+  animation: orbFloat 4s ease-in-out infinite;
+}
+
+.orb::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 65% 60%, var(--tarot-pink-glow), transparent 56%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-large .orb {
+  width: 420rpx;
+  height: 420rpx;
+}
+
+.is-small .orb {
+  width: 150rpx;
+  height: 150rpx;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.7), transparent 35%),
+    radial-gradient(circle at center, rgba(160, 80, 140, 0.5) 0%, rgba(192, 132, 168, 0.85) 100%);
+}
+
+.is-connecting .orb {
+  animation: crystalConnect var(--dur-ritual) ease-in-out forwards;
+}
+
+.is-connecting .orb::before {
+  animation: orbWarmth var(--dur-ritual) ease-in-out forwards;
+}
+
+/* ---------- 连接漩涡与粒子 ---------- */
+
+.vortex-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  animation: vortexFade var(--dur-ritual) ease-in-out forwards;
+}
+
+.vortex-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(10rpx);
+}
+
+.vortex-pink {
+  width: 75%;
+  height: 75%;
+  left: 12%;
+  top: 12%;
+  background: radial-gradient(circle, rgba(255, 130, 170, 0.72) 0%, rgba(220, 90, 155, 0.28) 55%, transparent 72%);
+  animation: vortexPinkMove var(--dur-ritual) ease-in-out both;
+}
+
+.vortex-gold {
+  width: 65%;
+  height: 65%;
+  left: 18%;
+  top: 18%;
+  background: radial-gradient(circle, rgba(255, 200, 80, 0.60) 0%, rgba(255, 170, 60, 0.22) 50%, transparent 68%);
+  animation: vortexGoldMove var(--dur-ritual) ease-in-out both;
+}
+
+.particle-field {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+}
+
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation-duration: 2.4s;
+  animation-timing-function: cubic-bezier(.15, .75, .35, 1);
+  animation-fill-mode: both;
+}
+
+.particle.burst {
+  animation-duration: 2.4s;
+}
+
+.particle.inflow {
+  animation-duration: 2.8s;
+  animation-direction: reverse;
+}
+
+.particle-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: var(--illu-star);
+  box-shadow: 0 0 8rpx rgba(255, 255, 255, 0.7);
+}
+
+.particle-dot.gold {
+  background: var(--tarot-star-gold);
+  box-shadow: 0 0 12rpx rgba(255, 224, 102, 0.9);
+}
+
+.particle-dot.pink {
+  background: var(--tarot-particle-pink);
+  box-shadow: 0 0 12rpx rgba(255, 120, 160, 0.9);
+}
+
+.particle-dir-0 { animation-name: particleDir0; }
+.particle-dir-1 { animation-name: particleDir1; }
+.particle-dir-2 { animation-name: particleDir2; }
+.particle-dir-3 { animation-name: particleDir3; }
+.particle-dir-4 { animation-name: particleDir4; }
+.particle-dir-5 { animation-name: particleDir5; }
+.particle-dir-6 { animation-name: particleDir6; }
+.particle-dir-7 { animation-name: particleDir7; }
+
+/* ---------- 牌阵与牌堆 ---------- */
+
+.tarot-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.initial-panel {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  animation: fadeUp .5s .1s ease both;
+}
+
+.connect-button {
+  width: 440rpx;
+  height: var(--btn-h);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--gold-bright);
+  color: var(--bg-tarot);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title-sm);
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  line-height: 1.2;
+  box-shadow: var(--shadow-float);
+}
+
+.connect-button-active {
+  transform: scale(.97);
+  background: var(--gold-deep);
+}
+
+.connecting-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeUp var(--dur-slow) ease both;
+}
+
+.connecting-note {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  letter-spacing: 2rpx;
+}
+
+.skip-button {
+  height: 64rpx;
+  margin-top: var(--space-4);
+  padding: 0 var(--space-4);
+  border: 2rpx solid var(--border-tarot);
+  border-radius: var(--radius-pill);
+  color: var(--gold-bright);
+  font-size: var(--fs-note);
+  line-height: 60rpx;
+}
+
+.spread-list {
+  width: 100%;
+  max-width: 620rpx;
+  margin-top: 4rpx;
+  animation: fadeUp .4s ease both;
+}
+
+.spread-card {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 24rpx 26rpx;
+  border: 2rpx solid var(--border-tarot);
+  border-radius: var(--radius-lg);
+  background: var(--bg-tarot-card);
+  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.spread-card + .spread-card {
+  margin-top: 18rpx;
+}
+
+.spread-card.active {
+  border-color: var(--gold-deep);
+  background: var(--bg-tarot-alt);
+  box-shadow: 0 0 26rpx rgba(247, 208, 138, 0.32);
+}
+
+.spread-copy {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.spread-name {
+  color: var(--gold-bright);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+
+.spread-desc {
+  margin-top: 8rpx;
+  color: var(--fg-lavender);
+  font-size: var(--fs-note);
+  line-height: 1.5;
+}
+
+.spread-count {
+  box-sizing: border-box;
+  width: 64rpx;
+  height: var(--btn-h);
+  margin-left: var(--space-3);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--gold-bright);
+  border-radius: var(--radius-sm);
+  background: var(--grad-tarot-card);
+  color: var(--gold-bright);
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.fan-stage {
+  position: relative;
+  width: 100%;
+  height: 660rpx;
+  animation: fadeUp .4s ease both;
+}
+
+.fan-progress {
+  position: absolute;
+  right: 8rpx;
+  top: -12rpx;
+  z-index: 20;
+  color: var(--gold-soft);
+  font-size: var(--fs-caption);
+  letter-spacing: 2rpx;
+}
+
+.fan-card-slot {
+  position: absolute;
+  left: 50%;
+}
+
+.fan-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2rpx solid var(--gold-bright);
+  border-radius: var(--radius-sm);
+  background: var(--grad-tarot-card);
+  box-shadow: var(--tarot-card-shadow);
+  overflow: hidden;
+  animation: cardFanOut .72s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.fan-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 8rpx, rgba(247, 208, 138, 0.12) 8rpx, rgba(247, 208, 138, 0.12) 10rpx),
+    repeating-linear-gradient(-45deg, transparent, transparent 8rpx, rgba(247, 208, 138, 0.12) 8rpx, rgba(247, 208, 138, 0.12) 10rpx);
+}
+
+.fan-card-inner {
+  position: absolute;
+  left: 8rpx;
+  top: 8rpx;
+  right: 8rpx;
+  bottom: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed rgba(247, 208, 138, 0.4);
+  border-radius: var(--radius-xs);
+}
+
+.fan-card-ring {
+  width: 18rpx;
+  height: 18rpx;
+  border: 2rpx solid rgba(247, 208, 138, 0.65);
+  border-radius: 50%;
+}
+
+.fan-card.selected {
+  border-color: var(--fg-strong);
+  box-shadow: 0 0 28rpx var(--tarot-selected-glow);
+}
+
+.fan-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  color: var(--fg-lavender);
+  font-size: var(--fs-note);
+  letter-spacing: 2rpx;
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes starTwinkle {
+  0%, 100% { transform: scale(.8); }
+  50% { transform: scale(1.3); }
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16rpx); }
+}
+
+@keyframes crystalConnect {
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: inset 0 0 40rpx rgba(255, 255, 255, 0.45), 0 0 50rpx var(--tarot-halo-glow);
+  }
+  33% {
+    transform: translateY(-12rpx) scale(1.02);
+    box-shadow: inset 0 0 52rpx rgba(255, 255, 255, 0.6), 0 0 70rpx rgba(128, 208, 199, 0.9), 0 0 110rpx rgba(76, 161, 175, 0.6);
+  }
+  66% {
+    transform: translateY(-6rpx) scale(1.04);
+    box-shadow: inset 0 0 46rpx rgba(255, 200, 220, 0.5), 0 0 64rpx rgba(220, 140, 190, 0.7), 0 0 100rpx rgba(192, 132, 168, 0.5);
+  }
+  100% {
+    transform: translateY(0) scale(1.05);
+    box-shadow: inset 0 0 40rpx rgba(240, 180, 220, 0.6), 0 0 70rpx rgba(192, 132, 168, 0.75), 0 0 110rpx rgba(180, 100, 160, 0.45);
+  }
+}
+
+@keyframes orbWarmth {
+  0% { opacity: 0; }
+  40% { opacity: .3; }
+  70% { opacity: .65; }
+  100% { opacity: .85; }
+}
+
+@keyframes vortexFade {
+  0% { opacity: 0; }
+  10% { opacity: .9; }
+  82% { opacity: .9; }
+  100% { opacity: 0; }
+}
+
+@keyframes vortexPinkMove {
+  0% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(56rpx, -36rpx) scale(1.04); }
+  40% { transform: translate(10rpx, 64rpx) scale(.98); }
+  60% { transform: translate(-56rpx, 16rpx) scale(1.03); }
+  80% { transform: translate(-16rpx, -44rpx) scale(1.01); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes vortexGoldMove {
+  0% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(-44rpx, 44rpx) scale(1.03); }
+  40% { transform: translate(24rpx, -56rpx) scale(.97); }
+  65% { transform: translate(48rpx, 24rpx) scale(1.04); }
+  82% { transform: translate(-20rpx, 40rpx) scale(1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes particleDir0 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(20rpx, -320rpx) scale(1.2); }
+}
+
+@keyframes particleDir1 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(226rpx, -240rpx) scale(1.2); }
+}
+
+@keyframes particleDir2 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(340rpx, -24rpx) scale(1.2); }
+}
+
+@keyframes particleDir3 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(240rpx, 232rpx) scale(1.2); }
+}
+
+@keyframes particleDir4 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(12rpx, 320rpx) scale(1.2); }
+}
+
+@keyframes particleDir5 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-240rpx, 232rpx) scale(1.2); }
+}
+
+@keyframes particleDir6 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-340rpx, -24rpx) scale(1.2); }
+}
+
+@keyframes particleDir7 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-226rpx, -240rpx) scale(1.2); }
+}
+
+@keyframes fadeUp {
+  0% { opacity: 0; transform: translateY(18rpx); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardFanOut {
+  0% { opacity: 0; transform: translateY(360rpx) scale(.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
