@@ -13,7 +13,11 @@
     </view>
 
     <view class="card-row">
-      <view wx:for="{{reading.cards}}" wx:key="cardId" class="mini-card {{item.image ? 'has-image' : ''}}">
+      <view
+        wx:for="{{reading.cards}}"
+        wx:key="cardId"
+        class="mini-card {{item.image ? 'has-image' : ''}} {{item.reversed ? 'is-reversed' : ''}}"
+      >
         <image
           wx:if="{{item.image}}"
           class="mini-image"
@@ -28,6 +32,7 @@
           <view class="mini-symbol">{{item.symbol}}</view>
           <view class="mini-name">{{item.name}}</view>
         </block>
+        <view wx:if="{{item.reversed}}" class="mini-reversed-tag">{{copy.tarot.reversedTag}}</view>
         <view class="mini-position">{{item.positionLabel}}</view>
       </view>
     </view>
@@ -38,6 +43,7 @@
       <view class="meaning-head">
         <text class="meaning-position">{{item.positionLabel}}</text>
         <text class="meaning-name">{{item.name}}</text>
+        <text wx:if="{{item.reversed}}" class="meaning-reversed">{{copy.tarot.reversedTag}}</text>
       </view>
       <view class="meaning-keywords">
         <view wx:for="{{item.keywords}}" wx:key="*this" wx:for-item="word" class="ui-tag">{{word}}</view>

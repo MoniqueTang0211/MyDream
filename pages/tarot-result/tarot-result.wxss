@@ -126,6 +126,35 @@ page {
   font-size: var(--fs-caption);
 }
 
+/* 逆位：牌面内容倒转，位置标签与角标不跟随 */
+.mini-card.is-reversed .mini-image,
+.mini-card.is-reversed .mini-number,
+.mini-card.is-reversed .mini-symbol,
+.mini-card.is-reversed .mini-name {
+  transform: rotate(180deg);
+}
+
+.mini-reversed-tag {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  padding: 2rpx 12rpx;
+  border: 2rpx solid var(--border-tarot);
+  border-radius: 999rpx;
+  color: var(--gold-soft);
+  font-size: 20rpx;
+  line-height: 1.5;
+}
+
+.meaning-reversed {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border: 2rpx solid var(--border-tarot);
+  border-radius: 999rpx;
+  color: var(--gold-soft);
+  font-size: var(--fs-caption);
+}
+
 /* ---------- 解读 ---------- */
 
 .reading-lead {

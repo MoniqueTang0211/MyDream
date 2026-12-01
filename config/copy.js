@@ -78,6 +78,7 @@ const packs = {
       hintThree: "按顺序选择 3 张牌",
       resultNav: "塔罗结果",
       resultTitle: "这次抽到的牌",
+      reversedTag: "逆位",
       again: "再抽一次",
       home: "返回首页",
       notice: "塔罗结果属于娱乐与自我探索。"
@@ -105,6 +106,7 @@ const packs = {
       hintThree: "按顺序选择 3 张意象卡",
       resultNav: "意象结果",
       resultTitle: "这次抽到的意象",
+      reversedTag: "倒置",
       again: "再抽一次",
       home: "返回首页",
       notice: "意象卡属于娱乐与自我探索。"

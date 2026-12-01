@@ -18,9 +18,9 @@ module.exports = {
   // 牌面图开关：为 true 且上面两项都填了才会去加载图片，否则回退到字符符号
   tarotImageEnabled: false,
 
-  // 塔罗逆位：牌义尚未拆分正逆位，先只预留开关。
-  // 开启前需同时完成：tarot-cards.js 补 meanings.reversed、结果页 mini-card 加倒转样式。
-  tarotReversed: false,
+  // 塔罗逆位：牌库 22 张 meanings.reversed 已补齐，结果页有倒转样式与「逆位」角标。
+  // 逆位时正文取 meanings.reversed.light，不再套用按正位撰写的视角表（见 services/tarot.service.js）。
+  tarotReversed: true,
 
   // 广场：只读示例，不开放真实发布/点赞/评论写入
   squareMode: "readonly",

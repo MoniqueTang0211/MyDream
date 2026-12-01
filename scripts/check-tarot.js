@@ -90,11 +90,16 @@ cards.forEach((card, index) => {
   // ---------- 3. 逆位可选，填了就要完整 ----------
 
   const reversed = card.meanings && card.meanings.reversed
+  // 逆位开关打开后，缺逆位牌义会静默回落到正位文案，表现为「有关键词没对应正文」
+  if (features.tarotReversed && !reversed) {
+    problem(`${at}：features.tarotReversed 已开启，但缺少 meanings.reversed`)
+  }
   if (reversed) {
     if (!reversed.light || !String(reversed.light).trim()) problem(`${at}：meanings.reversed.light 为空`)
     if (!Array.isArray(reversed.keywords) || reversed.keywords.filter(Boolean).length < 2) {
       problem(`${at}：meanings.reversed.keywords 至少填 2 个`)
     }
+    if (!reversed.shadow || !String(reversed.shadow).trim()) problem(`${at}：meanings.reversed.shadow 为空`)
   }
 
   // ---------- 4. 禁词 ----------

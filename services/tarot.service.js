@@ -135,6 +135,7 @@ function interpret(spread, selectedCards, topicId) {
         cardId: item.cardId,
         name: "未知牌面",
         keywords: [],
+        reversed: !!item.reversed,
         text: "",
         caution: ""
       }
@@ -143,13 +144,16 @@ function interpret(spread, selectedCards, topicId) {
     const meaning = getMeaning(card, item.reversed)
     const hint = topic.hints[item.positionLabel] || ""
     const cardAngles = angles[card.id] || {}
-    const angle = cardAngles[topic.id] || meaning.light
+    // 视角表按正位撰写，逆位时套用会出现「关键词说冲动、正文说轻盈」的矛盾，
+    // 因此逆位直接使用 meanings.reversed.light，只有正位才取问法视角。
+    const angle = item.reversed ? meaning.light : (cardAngles[topic.id] || meaning.light)
 
     return {
       positionLabel: item.positionLabel,
       cardId: card.id,
       name: card.name,
       keywords: meaning.keywords.slice(0, 3),
+      reversed: !!item.reversed,
       text: `${hint}${angle}`,
       caution: meaning.shadow
     }
@@ -220,6 +224,25 @@ function get(id) {
   return adapter.readReadings().find((item) => String(item.id) === String(id)) || null
 }
 
+/**
+ * 补逆位标记：旧版本写入的分层解读没有 reversed 字段，
+ * 展示时按 reading.cards 的同一索引补齐，避免历史记录缺角标。
+ */
+function withReversed(interpretation, readingCards) {
+  if (!interpretation) return interpretation
+  const source = (readingCards || []).slice()
+  return Object.assign({}, interpretation, {
+    cards: (interpretation.cards || []).map((item, index) =>
+      Object.assign({}, item, {
+        reversed:
+          item.reversed === undefined
+            ? !!(source[index] && source[index].reversed)
+            : !!item.reversed
+      })
+    )
+  })
+}
+
 /** 把 reading 展开成页面需要的牌面信息 */
 function detail(reading) {
   if (!reading) return null
@@ -240,6 +263,7 @@ function detail(reading) {
     }
     const meaning = getMeaning(card, item.reversed)
     return Object.assign({}, item, {
+      reversed: !!item.reversed,
       number: card.number,
       name: card.name,
       // symbol 只在图片缺失/加载失败时出现，新牌库可以不填
@@ -261,7 +285,10 @@ function detail(reading) {
     createdAt: reading.createdAt,
     summary: reading.summary,
     // 老数据没有分层解读时按需生成，仅用于展示，不回写存储
-    interpretation: reading.reading || interpret(spread, reading.cards, reading.topic),
+    interpretation: withReversed(
+      reading.reading || interpret(spread, reading.cards, reading.topic),
+      reading.cards
+    ),
     readingSource: reading.readingSource || "local",
     cards: cardsOut
   }

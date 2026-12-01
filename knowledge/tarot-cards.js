@@ -288,7 +288,7 @@ module.exports = [
     number: "XI",
     name: "正义",
     image: "justice",
-    keywords: ["平衡", "因果", "真相"],
+    keywords: ["平衡", "公正", "真相"],
     light: "每一个选择都会带来对应的体验，适合客观看清前因后果，做出公允的判断。",
     shadow: "追求公平的同时，也可以接纳世事不完全完美，避免用严苛标准为难自己。",
     professional: {
