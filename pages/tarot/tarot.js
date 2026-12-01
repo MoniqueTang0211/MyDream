@@ -45,6 +45,8 @@ Page({
     state: "initial",
     activeSpread: "",
     selectedSpread: "",
+    topic: "",
+    topics: tarotService.TOPICS,
     spreads: tarotService.SPREADS,
     stars: [],
     burstParticles: [],
@@ -101,6 +103,10 @@ Page({
     clearTimeout(this._connectTimer)
     this._connectTimer = null
     this.setData({ state: "spread" })
+  },
+
+  onSelectTopic(event) {
+    this.setData({ topic: event.currentTarget.dataset.id || "" })
   },
 
   onSelectSpread(event) {
@@ -169,7 +175,8 @@ Page({
       this._navTimer = null
       const reading = tarotService.save({
         spreadId: this.data.selectedSpread,
-        cardIds: this._selectedCardIds.slice()
+        cardIds: this._selectedCardIds.slice(),
+        topic: this.data.topic
       })
       wx.navigateTo({
         url: `/pages/tarot-result/tarot-result?id=${reading.id}`,

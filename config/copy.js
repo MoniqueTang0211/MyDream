@@ -112,9 +112,17 @@ const packs = {
   }
 }
 
+// 两套包共用、不需要按 copyPack 分叉的塔罗文案
+const tarotShared = {
+  topicLabel: "这次想聊",
+  closingTitle: "可以带走的一句",
+  sourceLocal: "由本地知识库整理",
+  sourceAi: "由 AI 辅助表达 · 仅供娱乐与自我探索"
+}
+
 const pack = packs[copyPack] || packs.B
 
 module.exports = Object.assign({}, shared, {
   home: Object.assign({}, shared.home, pack.home),
-  tarot: pack.tarot
+  tarot: Object.assign({}, tarotShared, pack.tarot)
 })

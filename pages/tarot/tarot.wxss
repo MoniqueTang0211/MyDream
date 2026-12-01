@@ -343,6 +343,38 @@ page {
   line-height: 60rpx;
 }
 
+.spread-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.topic-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 22rpx;
+  animation: fadeUp .4s ease both;
+}
+
+.topic-chip {
+  box-sizing: border-box;
+  height: 56rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid var(--border-tarot);
+  border-radius: 999rpx;
+  color: var(--fg-lavender);
+  font-size: var(--fs-note);
+  line-height: 52rpx;
+  transition: border-color .22s ease, background .22s ease, color .22s ease;
+}
+
+.topic-chip.active {
+  border-color: var(--gold-deep);
+  background: rgba(247, 208, 138, 0.14);
+  color: var(--gold-bright);
+}
+
 .spread-list {
   width: 100%;
   max-width: 620rpx;

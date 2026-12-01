@@ -72,6 +72,28 @@ page {
   overflow: hidden;
 }
 
+/* 有真实牌面图时，整张卡交给图片，符号版结构整体退场 */
+.mini-card.has-image {
+  padding: 0;
+}
+
+.mini-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius-lg) - 2rpx);
+  background: var(--bg-tarot-card);
+}
+
+.mini-card.has-image .mini-position {
+  bottom: 0;
+  padding: 28rpx 0 14rpx;
+  border-radius: 0 0 calc(var(--radius-lg) - 2rpx) calc(var(--radius-lg) - 2rpx);
+  background: linear-gradient(to top, rgba(12, 14, 32, 0.88), rgba(12, 14, 32, 0));
+}
+
 .mini-number {
   color: var(--gold-bright);
   font-size: var(--fs-caption);
@@ -102,6 +124,23 @@ page {
   bottom: 16rpx;
   color: var(--fg-lavender);
   font-size: var(--fs-caption);
+}
+
+/* ---------- 解读 ---------- */
+
+.reading-lead {
+  margin-top: var(--space-4);
+  color: var(--fg-body);
+  font-size: var(--fs-body-lg);
+  line-height: 46rpx;
+}
+
+.source-note {
+  margin-top: 18rpx;
+  color: var(--fg-lavender);
+  font-size: var(--fs-caption);
+  text-align: center;
+  opacity: 0.7;
 }
 
 /* ---------- 逐张解释 ---------- */

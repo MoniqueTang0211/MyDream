@@ -1,10 +1,19 @@
 /**
- * 塔罗服务：牌阵定义、随机抽牌、结果落库。
- * 牌义来自 knowledge/tarot-cards.js，全部为开放描述式文案。
+ * 塔罗服务：牌阵定义、随机抽牌、分层解读、结果落库。
+ * 牌义来自 knowledge/tarot-cards.js（事实层，不随问法变化）
+ * 问法视角来自 knowledge/tarot-topics.js（连接句）+ tarot-angles.js（卡片侧面）
+ * 全部文案为开放描述式，不做断言。
  */
 const cards = require("../knowledge/tarot-cards")
+const angles = require("../knowledge/tarot-angles")
+const topicLib = require("../knowledge/tarot-topics")
+const tarotImages = require("../knowledge/tarot-images")
 const copy = require("../config/copy")
+const features = require("../config/features")
 const adapter = require("../adapters/local.adapter")
+
+// 模板/契约版本：AI 阶段改动结构时递增，便于重跑与回滚
+const READING_VERSION = 1
 
 const CARD_MAP = {}
 cards.forEach((card) => {
@@ -32,6 +41,10 @@ function getSpread(spreadId) {
   return SPREADS.find((item) => item.id === spreadId) || SPREADS[0]
 }
 
+function getTopic(topicId) {
+  return topicLib.getTopic(topicId)
+}
+
 function shuffle(list) {
   const result = list.slice()
   for (let index = result.length - 1; index > 0; index--) {
@@ -43,6 +56,15 @@ function shuffle(list) {
   return result
 }
 
+/**
+ * 是否逆位：开关关闭时恒为 false。
+ * 开启后仍需补牌义与页面倒转样式，否则展示与文案会不一致。
+ */
+function resolveReversed() {
+  if (!features.tarotReversed) return false
+  return Math.random() < 0.5
+}
+
 /** 发牌：只决定本次可能抽到的牌，不落库 */
 function deal(spreadId) {
   const spread = getSpread(spreadId)
@@ -51,12 +73,30 @@ function deal(spreadId) {
     .map((card, index) => ({
       cardId: card.id,
       position: index,
-      positionLabel: spread.positions[index] || `第 ${index + 1} 张`
+      positionLabel: spread.positions[index] || `第 ${index + 1} 张`,
+      reversed: resolveReversed()
     }))
 }
 
 function getCard(cardId) {
   return CARD_MAP[cardId] || null
+}
+
+/** 取牌义：逆位分支已就绪，牌库补齐 meanings 后自动生效 */
+function getMeaning(card, reversed) {
+  const reversedMeaning = card.meanings && card.meanings.reversed
+  if (reversed && reversedMeaning) {
+    return {
+      keywords: reversedMeaning.keywords || card.keywords,
+      light: reversedMeaning.light || card.light,
+      shadow: reversedMeaning.shadow || card.shadow
+    }
+  }
+  return {
+    keywords: card.keywords,
+    light: card.light,
+    shadow: card.shadow
+  }
 }
 
 function buildSummary(spread, selectedCards) {
@@ -75,24 +115,100 @@ function buildSummary(spread, selectedCards) {
   return `这次抽到「${names.join("」「")}」。这些意象围绕 ${keywords.slice(0, 4).join("、")} 展开，先看看哪一句最贴近你此刻的状态，不必急着得出结论。`
 }
 
+/**
+ * 分层解读（纯函数：同输入必然同输出）
+ * 便于单张牌阵离线固化，也让 AI 阶段的缓存键有稳定口径。
+ * 返回结构与未来 AI 版本一致：
+ *   lead / cards[{ positionLabel, cardId, name, keywords, text, caution }] / closing
+ * 其中 text 与 closing 属表达层（AI 阶段由模型改写），
+ * name / keywords / caution 属事实层，始终由知识库提供。
+ */
+function interpret(spread, selectedCards, topicId) {
+  const topic = getTopic(topicId)
+  const multi = spread.cards > 1
+
+  const cardsOut = selectedCards.map((item) => {
+    const card = getCard(item.cardId)
+    if (!card) {
+      return {
+        positionLabel: item.positionLabel,
+        cardId: item.cardId,
+        name: "未知牌面",
+        keywords: [],
+        text: "",
+        caution: ""
+      }
+    }
+
+    const meaning = getMeaning(card, item.reversed)
+    const hint = topic.hints[item.positionLabel] || ""
+    const cardAngles = angles[card.id] || {}
+    const angle = cardAngles[topic.id] || meaning.light
+
+    return {
+      positionLabel: item.positionLabel,
+      cardId: card.id,
+      name: card.name,
+      keywords: meaning.keywords.slice(0, 3),
+      text: `${hint}${angle}`,
+      caution: meaning.shadow
+    }
+  })
+
+  const lead = multi
+    ? `${topic.lead}三张牌按「${spread.positions.join(" / ")}」排开，不必把它当成三段结论。`
+    : topic.lead
+
+  const words = []
+  cardsOut.forEach((item) => {
+    item.keywords.forEach((word) => {
+      if (words.indexOf(word) < 0) words.push(word)
+    })
+  })
+  const wordLine = words.length
+    ? `这次浮现的词是${words.slice(0, 3).map((word) => `「${word}」`).join("")}。`
+    : ""
+
+  return {
+    lead,
+    cards: cardsOut,
+    closing: `${wordLine}${topic.closing}`
+  }
+}
+
+/** 缓存/预生成键：AI 阶段的服务端缓存与离线固化共用同一口径 */
+function makeReadingKey(spreadId, topicId, cardIds) {
+  return `${spreadId}:${topicId || "none"}:${cardIds.join("+")}`
+}
+
 /** 保存一次抽牌结果，返回可直接进入结果页的 reading */
 function save(input) {
   const source = input || {}
   const spread = getSpread(source.spreadId)
   const cardIds = Array.isArray(source.cardIds) ? source.cardIds.slice(0, spread.cards) : []
+  const topic = getTopic(source.topic)
+  const now = Date.now()
 
   const selectedCards = cardIds.map((cardId, index) => ({
     cardId,
     position: index,
-    positionLabel: spread.positions[index] || `第 ${index + 1} 张`
+    positionLabel: spread.positions[index] || `第 ${index + 1} 张`,
+    reversed: resolveReversed()
   }))
 
   const reading = {
-    id: `reading_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    id: `reading_${now}_${Math.random().toString(36).slice(2, 6)}`,
     spreadId: spread.id,
+    topic: topic.id,
     cards: selectedCards,
     summary: buildSummary(spread, selectedCards),
-    createdAt: Date.now()
+    reading: interpret(spread, selectedCards, topic.id),
+    // AI 阶段只改这一处与 reading：成功则写 ai，失败保持 local
+    readingSource: "local",
+    readingVersion: READING_VERSION,
+    readingKey: makeReadingKey(spread.id, topic.id, cardIds),
+    readingAt: now,
+    createdAt: now
   }
 
   adapter.writeReadings([reading].concat(adapter.readReadings()))
@@ -107,38 +223,59 @@ function get(id) {
 /** 把 reading 展开成页面需要的牌面信息 */
 function detail(reading) {
   if (!reading) return null
+
   const spread = getSpread(reading.spreadId)
-  return {
-    id: reading.id,
-    spreadId: reading.spreadId,
-    spreadName: spread.name,
-    createdAt: reading.createdAt,
-    summary: reading.summary,
-    cards: reading.cards.map((item) => {
-      const card = getCard(item.cardId)
-      return Object.assign({}, item, card ? {
-        number: card.number,
-        name: card.name,
-        symbol: card.symbol,
-        keywords: card.keywords,
-        light: card.light,
-        shadow: card.shadow
-      } : {
+  const topic = getTopic(reading.topic)
+
+  const cardsOut = reading.cards.map((item) => {
+    const card = getCard(item.cardId)
+    if (!card) {
+      return Object.assign({}, item, {
         name: "未知牌面",
         symbol: "◇",
         keywords: [],
         light: "",
         shadow: ""
       })
+    }
+    const meaning = getMeaning(card, item.reversed)
+    return Object.assign({}, item, {
+      number: card.number,
+      name: card.name,
+      // symbol 只在图片缺失/加载失败时出现，新牌库可以不填
+      symbol: card.symbol || "◇",
+      // 未配置云存储时为空串，页面回退到符号展示；image 字段可覆盖默认命名
+      image: tarotImages.getImage(card.image || card.id),
+      keywords: meaning.keywords,
+      light: meaning.light,
+      shadow: meaning.shadow
     })
+  })
+
+  return {
+    id: reading.id,
+    spreadId: reading.spreadId,
+    spreadName: spread.name,
+    topic: topic.id,
+    topicName: topic.id ? topic.name : "",
+    createdAt: reading.createdAt,
+    summary: reading.summary,
+    // 老数据没有分层解读时按需生成，仅用于展示，不回写存储
+    interpretation: reading.reading || interpret(spread, reading.cards, reading.topic),
+    readingSource: reading.readingSource || "local",
+    cards: cardsOut
   }
 }
 
 module.exports = {
   SPREADS,
+  TOPICS: topicLib.TOPICS,
+  READING_VERSION,
   deal,
   save,
   get,
   detail,
-  getCard
+  interpret,
+  getCard,
+  makeReadingKey
 }

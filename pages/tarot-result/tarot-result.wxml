@@ -8,20 +8,33 @@
 
   <block wx:if="{{hasReading}}">
     <view class="result-head">
-      <view class="result-kicker">{{reading.spreadName}} · {{reading.cards.length}} 张</view>
+      <view class="result-kicker">{{reading.spreadName}} · {{reading.cards.length}} 张{{reading.topicName ? ' · ' + reading.topicName : ''}}</view>
       <view class="result-title">{{copy.tarot.resultTitle}}</view>
     </view>
 
     <view class="card-row">
-      <view wx:for="{{reading.cards}}" wx:key="cardId" class="mini-card">
-        <view class="mini-number">{{item.number}}</view>
-        <view class="mini-symbol">{{item.symbol}}</view>
-        <view class="mini-name">{{item.name}}</view>
+      <view wx:for="{{reading.cards}}" wx:key="cardId" class="mini-card {{item.image ? 'has-image' : ''}}">
+        <image
+          wx:if="{{item.image}}"
+          class="mini-image"
+          src="{{item.image}}"
+          mode="aspectFill"
+          lazy-load
+          data-index="{{index}}"
+          binderror="onCardImageError"
+        />
+        <block wx:else>
+          <view class="mini-number">{{item.number}}</view>
+          <view class="mini-symbol">{{item.symbol}}</view>
+          <view class="mini-name">{{item.name}}</view>
+        </block>
         <view class="mini-position">{{item.positionLabel}}</view>
       </view>
     </view>
 
-    <view wx:for="{{reading.cards}}" wx:key="cardId" class="meaning-block">
+    <view class="reading-lead">{{reading.interpretation.lead}}</view>
+
+    <view wx:for="{{reading.interpretation.cards}}" wx:key="cardId" class="meaning-block">
       <view class="meaning-head">
         <text class="meaning-position">{{item.positionLabel}}</text>
         <text class="meaning-name">{{item.name}}</text>
@@ -29,14 +42,16 @@
       <view class="meaning-keywords">
         <view wx:for="{{item.keywords}}" wx:key="*this" wx:for-item="word" class="ui-tag">{{word}}</view>
       </view>
-      <view class="meaning-copy">{{item.light}}</view>
-      <view class="meaning-shadow">{{item.shadow}}</view>
+      <view class="meaning-copy">{{item.text}}</view>
+      <view wx:if="{{item.caution}}" class="meaning-shadow">{{item.caution}}</view>
     </view>
 
     <view class="summary-block">
-      <view class="summary-title">把这组牌放在一起</view>
-      <view class="summary-copy">{{reading.summary}}</view>
+      <view class="summary-title">{{copy.tarot.closingTitle}}</view>
+      <view class="summary-copy">{{reading.interpretation.closing}}</view>
     </view>
+
+    <view class="source-note">{{reading.readingSource === 'ai' ? copy.tarot.sourceAi : copy.tarot.sourceLocal}}</view>
 
     <view class="notice">{{copy.disclaimer}}</view>
 

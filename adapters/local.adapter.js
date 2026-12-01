@@ -115,20 +115,52 @@ function writeDreams(list) {
   return safeSet(STORAGE_KEYS.dreams, safeList)
 }
 
+/** 分层解读归一化：结构不完整时返回 null，由 service 侧按需重建，避免页面白屏 */
+function normalizeInterpretation(raw) {
+  const source = raw && typeof raw === "object" ? raw : null
+  if (!source || !Array.isArray(source.cards)) return null
+
+  const cards = source.cards
+    .filter((item) => item && typeof item === "object")
+    .map((item, index) => ({
+      positionLabel: String(item.positionLabel || `第 ${index + 1} 张`),
+      cardId: String(item.cardId || ""),
+      name: String(item.name || ""),
+      keywords: Array.isArray(item.keywords) ? item.keywords.slice(0, 3).map(String) : [],
+      text: String(item.text || ""),
+      caution: String(item.caution || "")
+    }))
+
+  if (!cards.length) return null
+
+  return {
+    lead: String(source.lead || ""),
+    cards,
+    closing: String(source.closing || "")
+  }
+}
+
 function normalizeReading(raw) {
   const source = raw || {}
   const createdAt = source.createdAt || Date.now()
   return {
     id: source.id || `reading_${createdAt}`,
     spreadId: source.spreadId || "one",
+    topic: String(source.topic || ""),
     cards: Array.isArray(source.cards)
       ? source.cards.map((card, index) => ({
           cardId: card.cardId,
           position: card.position || index,
-          positionLabel: card.positionLabel || `第 ${index + 1} 张`
+          positionLabel: card.positionLabel || `第 ${index + 1} 张`,
+          reversed: !!card.reversed
         }))
       : [],
     summary: source.summary || "",
+    reading: normalizeInterpretation(source.reading),
+    readingSource: source.readingSource === "ai" ? "ai" : "local",
+    readingVersion: Number(source.readingVersion) || 1,
+    readingKey: String(source.readingKey || ""),
+    readingAt: Number(source.readingAt) || createdAt,
     createdAt
   }
 }

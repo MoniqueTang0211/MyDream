@@ -61,19 +61,31 @@
         <button class="connect-button" hover-class="connect-button-active" bindtap="onConnect">{{copy.tarot.connect}}</button>
       </view>
 
-      <view wx:elif="{{state === 'spread'}}" class="spread-list">
-        <view
-          wx:for="{{spreads}}"
-          wx:key="id"
-          class="spread-card {{activeSpread === item.id ? 'active' : ''}}"
-          data-id="{{item.id}}"
-          bindtap="onSelectSpread"
-        >
-          <view class="spread-copy">
-            <view class="spread-name">{{item.name}}</view>
-            <view class="spread-desc">{{item.desc}}</view>
+      <view wx:elif="{{state === 'spread'}}" class="spread-stage">
+        <view class="topic-row">
+          <view
+            wx:for="{{topics}}"
+            wx:key="id"
+            class="topic-chip {{topic === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectTopic"
+          >{{item.name}}</view>
+        </view>
+
+        <view class="spread-list">
+          <view
+            wx:for="{{spreads}}"
+            wx:key="id"
+            class="spread-card {{activeSpread === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectSpread"
+          >
+            <view class="spread-copy">
+              <view class="spread-name">{{item.name}}</view>
+              <view class="spread-desc">{{item.desc}}</view>
+            </view>
+            <view class="spread-count">{{item.cards}}</view>
           </view>
-          <view class="spread-count">{{item.cards}}</view>
         </view>
       </view>
 

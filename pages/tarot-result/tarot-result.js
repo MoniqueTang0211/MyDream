@@ -16,6 +16,16 @@ Page({
     })
   },
 
+  /** 图片加载失败时清空该张的 image，回退到符号展示 */
+  onCardImageError(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    const cards = (this.data.reading && this.data.reading.cards) || []
+    if (!cards[index]) return
+    this.setData({
+      [`reading.cards[${index}].image`]: ""
+    })
+  },
+
   drawAgain() {
     wx.navigateBack({
       fail: () => wx.reLaunch({ url: "/pages/tarot/tarot" })

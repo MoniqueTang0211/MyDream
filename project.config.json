@@ -24,9 +24,9 @@
     }
   },
   "compileType": "miniprogram",
-  "appid": "wxfb211eb00b2857b6",
+  "appid": "wxbc6ba6dc1223a0ad",
   "projectname": "MyDream",
-  "libVersion": "3.7.9",
+  "libVersion": "3.18.1",
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [],
