@@ -10,6 +10,7 @@ module.exports = {
   card: require("./card.service"),
   quota: require("./quota.service"),
   alarm: require("./alarm.service"),
+  square: require("./square.service"),
   data: require("./data.service"),
   ai: require("./ai.service")
 }

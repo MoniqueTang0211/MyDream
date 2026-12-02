@@ -46,8 +46,9 @@ const shared = {
   },
   square: {
     title: "梦境广场",
-    intro: "以下为示例内容，暂不开放发布、点赞与评论。",
-    badge: "示例"
+    intro: "把梦留在这里，也读一读别人的夜。收藏、点赞、留言，都是轻轻的回应。",
+    badge: "示例",
+    footNote: "本地演示 · 发布的梦与私信只保存在这台设备上"
   },
   privacy: {
     title: "隐私与数据"

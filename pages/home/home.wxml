@@ -138,7 +138,7 @@
     <view class="tool-card" hover-class="tool-card-active" bindtap="openSquare">
       <view class="tool-icon">✧</view>
       <view class="tool-name">{{copy.home.squareTitle}}</view>
-      <view class="tool-note">示例梦境</view>
+      <view class="tool-note">分享与共鸣</view>
     </view>
   </view>
 

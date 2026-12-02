@@ -6,11 +6,16 @@ const STORAGE_KEYS = {
   dreams: "dreams",
   readings: "tarotReadings",
   quota: "dreamCardQuota",
-  alarm: "alarm"
+  alarm: "alarm",
+  squarePosts: "squarePosts",
+  squareMessages: "squareMessages",
+  squareProfile: "squareProfile"
 }
 
 const MAX_DREAMS = 500
 const MAX_READINGS = 100
+const MAX_SQUARE_POSTS = 300
+const MAX_SQUARE_MESSAGES = 500
 
 function safeGet(key, fallback) {
   try {
@@ -194,6 +199,117 @@ function writeAlarm(alarm) {
   return safeSet(STORAGE_KEYS.alarm, normalizeAlarm(alarm))
 }
 
+/* ---------- 梦境广场 ---------- */
+
+const DEFAULT_SQUARE_PROFILE = {
+  id: "me",
+  name: "梦境旅人",
+  initial: "梦"
+}
+
+function normalizeSquareComment(raw, postId, index) {
+  const source = raw || {}
+  const createdAt = Number(source.createdAt) || Date.now()
+  return {
+    id: source.id || `sc_${postId}_${createdAt}_${index}`,
+    name: source.name || "匿名旅人",
+    initial: source.initial || "梦",
+    content: String(source.content || "").trim(),
+    createdAt,
+    isMine: !!source.isMine
+  }
+}
+
+function normalizeSquarePost(raw) {
+  const source = raw || {}
+  const createdAt = Number(source.createdAt) || Date.now()
+  const comments = Array.isArray(source.comments) ? source.comments : []
+
+  return {
+    id: source.id || `post_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
+    authorId: source.authorId || "guest",
+    authorName: source.authorName || "匿名旅人",
+    initial: source.initial || "梦",
+    avatarTone: Math.min(5, Math.max(0, Number(source.avatarTone) || 0)),
+    title: String(source.title || "").trim(),
+    content: String(source.content || source.summary || "").trim(),
+    mood: source.mood || "平静",
+    createdAt,
+    likes: Math.max(0, Number(source.likes) || 0),
+    liked: !!source.liked,
+    favorites: Math.max(0, Number(source.favorites) || 0),
+    favorited: !!source.favorited,
+    shares: Math.max(0, Number(source.shares) || 0),
+    isSample: !!source.isSample,
+    isMine: !!source.isMine,
+    comments: comments
+      .filter((item) => item && item.content)
+      .slice(-100)
+      .map((item, index) => normalizeSquareComment(item, source.id || createdAt, index))
+  }
+}
+
+function readSquarePosts() {
+  const raw = safeGet(STORAGE_KEYS.squarePosts, [])
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map(normalizeSquarePost)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, MAX_SQUARE_POSTS)
+}
+
+function writeSquarePosts(list) {
+  const safeList = Array.isArray(list) ? list.slice(0, MAX_SQUARE_POSTS) : []
+  return safeSet(STORAGE_KEYS.squarePosts, safeList)
+}
+
+function normalizeSquareMessage(raw) {
+  const source = raw || {}
+  const createdAt = Number(source.createdAt) || Date.now()
+  return {
+    id: source.id || `msg_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
+    postId: String(source.postId || ""),
+    postTitle: String(source.postTitle || ""),
+    fromId: source.fromId || DEFAULT_SQUARE_PROFILE.id,
+    fromName: source.fromName || DEFAULT_SQUARE_PROFILE.name,
+    toId: source.toId || "guest",
+    toName: source.toName || "匿名旅人",
+    content: String(source.content || "").trim(),
+    createdAt
+  }
+}
+
+function readSquareMessages() {
+  const raw = safeGet(STORAGE_KEYS.squareMessages, [])
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((item) => item && item.content)
+    .map(normalizeSquareMessage)
+    .sort((a, b) => a.createdAt - b.createdAt)
+}
+
+function writeSquareMessages(list) {
+  const safeList = Array.isArray(list) ? list.slice(-MAX_SQUARE_MESSAGES) : []
+  return safeSet(STORAGE_KEYS.squareMessages, safeList)
+}
+
+function normalizeSquareProfile(raw) {
+  const source = raw && typeof raw === "object" ? raw : {}
+  return {
+    id: DEFAULT_SQUARE_PROFILE.id,
+    name: String(source.name || "").trim() || DEFAULT_SQUARE_PROFILE.name,
+    initial: String(source.initial || "").trim() || DEFAULT_SQUARE_PROFILE.initial
+  }
+}
+
+function readSquareProfile() {
+  return normalizeSquareProfile(safeGet(STORAGE_KEYS.squareProfile, null))
+}
+
+function writeSquareProfile(profile) {
+  return safeSet(STORAGE_KEYS.squareProfile, normalizeSquareProfile(profile))
+}
+
 function clearLocalData() {
   const removed = []
   Object.keys(STORAGE_KEYS).forEach((name) => {
@@ -217,6 +333,12 @@ module.exports = {
   writeQuota,
   readAlarm,
   writeAlarm,
+  readSquarePosts,
+  writeSquarePosts,
+  readSquareMessages,
+  writeSquareMessages,
+  readSquareProfile,
+  writeSquareProfile,
   clearLocalData,
   normalizeDream
 }

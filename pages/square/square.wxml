@@ -7,43 +7,317 @@
     <view class="nav-space"></view>
   </view>
 
-  <view class="square-head">
-    <view class="square-title">别人的梦，也是一面镜子</view>
-    <view class="square-intro">{{copy.square.intro}}</view>
-  </view>
+  <!-- 广场头部 -->
+  <view class="plaza-hero">
+    <view class="hero-moon"></view>
+    <view class="hero-star hero-star-1"></view>
+    <view class="hero-star hero-star-2"></view>
+    <view class="hero-kicker">DREAM PLAZA</view>
+    <view class="hero-title">别人的梦，</view>
+    <view class="hero-title hero-title-soft">也是一面镜子</view>
+    <view class="hero-intro">{{copy.square.intro}}</view>
 
-  <view class="sort-row">
-    <view
-      wx:for="{{sorts}}"
-      wx:key="id"
-      class="sort-item {{sort === item.id ? 'active' : ''}}"
-      data-id="{{item.id}}"
-      bindtap="switchSort"
-    >{{item.label}}</view>
-  </view>
-
-  <view class="post-list">
-    <view wx:for="{{samples}}" wx:key="id" class="post-card" bindtap="openSample">
-      <view class="post-top">
-        <view class="post-avatar">{{item.initial}}</view>
-        <view class="post-meta">
-          <view class="post-name">{{item.nickname}}</view>
-          <view class="post-time">{{item.time}}</view>
-        </view>
-        <view class="post-badge">{{copy.square.badge}}</view>
+    <view class="hero-stats">
+      <view class="hero-stat">
+        <view class="hero-stat-value">{{stats.posts}}</view>
+        <view class="hero-stat-label">个梦</view>
       </view>
-
-      <view class="post-summary">{{item.summary}}</view>
-
-      <view class="post-footer">
-        <view class="ui-tag">{{item.mood}}</view>
-        <view class="post-counts">
-          <text class="post-count">♡ {{item.likes}}</text>
-          <text class="post-count">◌ {{item.comments}}</text>
-        </view>
+      <view class="hero-stat">
+        <view class="hero-stat-value">{{stats.likes}}</view>
+        <view class="hero-stat-label">次共鸣</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-stat-value">{{stats.authors}}</view>
+        <view class="hero-stat-label">位旅人</view>
       </view>
     </view>
   </view>
 
-  <view class="square-foot">只读示例 · 真实发布与评论将在后续版本开放</view>
+  <!-- 搜索 -->
+  <view class="search-box">
+    <view class="search-icon"></view>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜一段梦、一个人"
+      placeholder-class="search-placeholder"
+      confirm-type="search"
+      bindinput="onSearchInput"
+    />
+    <view wx:if="{{keyword}}" class="search-clear" bindtap="clearSearch">×</view>
+  </view>
+
+  <!-- 排序与情绪筛选 -->
+  <view class="filter-head">
+    <view class="sort-row">
+      <view
+        wx:for="{{sorts}}"
+        wx:key="id"
+        class="sort-item {{sort === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="switchSort"
+      >{{item.label}}</view>
+    </view>
+    <view class="filter-count">{{resultCount}} 条梦</view>
+  </view>
+
+  <scroll-view class="mood-scroll" scroll-x="true" enhanced="true" show-scrollbar="false">
+    <view
+      wx:for="{{moods}}"
+      wx:key="id"
+      class="mood-chip {{mood === item.id ? 'is-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="switchMood"
+    >{{item.label}}</view>
+  </scroll-view>
+
+  <!-- 梦境流 -->
+  <view wx:if="{{posts.length}}" class="post-list">
+    <view wx:for="{{posts}}" wx:key="id" class="post-card">
+      <view class="post-head">
+        <view class="post-avatar avatar-tone-{{item.avatarTone}}">{{item.initial}}</view>
+        <view class="post-meta">
+          <view class="post-name-row">
+            <text class="post-name">{{item.authorName}}</text>
+            <text wx:if="{{item.isMine}}" class="name-badge is-mine">我的</text>
+            <text wx:elif="{{item.isSample}}" class="name-badge is-sample">{{copy.square.badge}}</text>
+          </view>
+          <view class="post-time">{{item.timeLabel}}</view>
+        </view>
+        <view
+          wx:if="{{!item.isMine}}"
+          class="msg-btn"
+          hover-class="msg-btn-active"
+          data-id="{{item.id}}"
+          bindtap="openMessage"
+        >私信</view>
+      </view>
+
+      <view wx:if="{{item.title}}" class="post-title">{{item.title}}</view>
+      <view class="post-content {{item.expanded ? 'is-open' : ''}}">{{item.content}}</view>
+      <view
+        wx:if="{{item.long}}"
+        class="post-more"
+        data-id="{{item.id}}"
+        bindtap="toggleExpand"
+      >{{item.expanded ? '收起' : '展开全文'}}</view>
+
+      <view class="post-footline">
+        <view class="ui-tag">{{item.mood}}</view>
+        <view wx:if="{{item.commentCount}}" class="post-comment-hint">{{item.commentCount}} 条评论</view>
+      </view>
+
+      <view class="post-actions">
+        <view
+          class="action {{item.favorited ? 'is-active' : ''}}"
+          hover-class="action-active"
+          data-id="{{item.id}}"
+          bindtap="toggleFavorite"
+        >
+          <text class="action-icon">{{item.favorited ? '★' : '☆'}}</text>
+          <text class="action-label">收藏</text>
+          <text class="action-count">{{item.favorites}}</text>
+        </view>
+        <view
+          class="action {{item.liked ? 'is-active' : ''}}"
+          hover-class="action-active"
+          data-id="{{item.id}}"
+          bindtap="toggleLike"
+        >
+          <text class="action-icon">{{item.liked ? '♥' : '♡'}}</text>
+          <text class="action-label">点赞</text>
+          <text class="action-count">{{item.likes}}</text>
+        </view>
+        <view
+          class="action"
+          hover-class="action-active"
+          data-id="{{item.id}}"
+          bindtap="openComment"
+        >
+          <text class="action-icon">◌</text>
+          <text class="action-label">评论</text>
+          <text class="action-count">{{item.commentCount}}</text>
+        </view>
+        <button class="action share-action" open-type="share" data-id="{{item.id}}">
+          <text class="action-icon">↗</text>
+          <text class="action-label">转发</text>
+          <text class="action-count">{{item.shares}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="ui-empty">
+    <view class="ui-empty-icon"></view>
+    <view class="ui-empty-title">{{keyword || mood !== 'all' ? '没有找到这段梦' : '广场还很安静'}}</view>
+    <view class="ui-empty-note">{{keyword || mood !== 'all' ? '换一个关键词或情绪，再找找看。' : '把今晚的梦写下来，成为第一段回声。'}}</view>
+    <button class="secondary-button" bindtap="openPublish">分享我的梦</button>
+  </view>
+
+  <view class="square-foot">{{copy.square.footNote}}</view>
+
+  <!-- 发布入口 -->
+  <view class="fab-wrap">
+    <view class="fab" hover-class="fab-active" bindtap="openPublish">
+      <text class="fab-icon">✦</text>
+      <text>分享我的梦</text>
+    </view>
+  </view>
+
+  <!-- 发布面板 -->
+  <view wx:if="{{publishVisible}}" class="sheet-mask" bindtap="closePublish" catchtouchmove="noop">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view>
+          <view class="sheet-title">分享一个梦</view>
+          <view class="sheet-sub">默认匿名，只留下梦本身。</view>
+        </view>
+        <view class="sheet-close" bindtap="closePublish">×</view>
+      </view>
+
+      <input
+        class="sheet-input"
+        value="{{publishTitle}}"
+        maxlength="20"
+        placeholder="给这个梦起个名字（可选）"
+        placeholder-class="field-placeholder"
+        bindinput="onPublishTitle"
+      />
+
+      <view class="sheet-textarea-wrap">
+        <textarea
+          class="sheet-textarea"
+          value="{{publishContent}}"
+          maxlength="500"
+          placeholder="醒来时还记得什么？人物、地点、声音、颜色……"
+          placeholder-class="field-placeholder"
+          cursor-spacing="24"
+          show-confirm-bar="{{false}}"
+          bindinput="onPublishContent"
+        ></textarea>
+        <view class="sheet-counter">{{publishLength}}/500</view>
+      </view>
+
+      <view class="field-label">此刻的情绪</view>
+      <view class="publish-moods">
+        <view
+          wx:for="{{publishMoods}}"
+          wx:key="*this"
+          class="mood-chip {{publishMood === item ? 'is-active' : ''}}"
+          data-mood="{{item}}"
+          bindtap="selectPublishMood"
+        >{{item}}</view>
+      </view>
+
+      <view class="publish-row">
+        <view class="publish-row-copy">
+          <view class="publish-row-title">匿名发布</view>
+          <view class="publish-row-note">{{publishAnonymous ? '以「匿名旅人」出现，不展示昵称。' : '以「梦境旅人」出现。'}}</view>
+        </view>
+        <view class="toggle {{publishAnonymous ? 'is-on' : ''}}" bindtap="toggleAnonymous">
+          <view class="toggle-dot"></view>
+        </view>
+      </view>
+
+      <view class="publish-note">发布会公开展示在梦境广场，请勿写下真实姓名、联系方式等隐私信息。</view>
+
+      <button
+        class="primary-button publish-submit"
+        disabled="{{!publishContent}}"
+        bindtap="submitPublish"
+      >发布到广场</button>
+    </view>
+  </view>
+
+  <!-- 评论区 -->
+  <view wx:if="{{commentVisible && commentPost}}" class="sheet-mask" bindtap="closeComment" catchtouchmove="noop">
+    <view class="sheet sheet-comment" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view>
+          <view class="sheet-title">梦里的回声</view>
+          <view class="sheet-sub">{{commentPost.authorName}} · {{commentPost.title || '这段梦'}}</view>
+        </view>
+        <view class="sheet-close" bindtap="closeComment">×</view>
+      </view>
+
+      <scroll-view class="comment-list" scroll-y="true" scroll-into-view="{{commentAnchor}}" enhanced="true" show-scrollbar="false">
+        <view wx:if="{{!commentPost.comments.length}}" class="comment-empty">还没有评论，写下第一句吧。</view>
+        <view wx:for="{{commentPost.comments}}" wx:key="id" id="c-{{item.id}}" class="comment-item">
+          <view class="comment-avatar">{{item.initial}}</view>
+          <view class="comment-body">
+            <view class="comment-meta">
+              <text class="comment-name">{{item.name}}</text>
+              <text class="comment-time">{{item.timeLabel}}</text>
+            </view>
+            <view class="comment-text">{{item.content}}</view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="comment-input-row">
+        <input
+          class="comment-input"
+          value="{{commentDraft}}"
+          maxlength="80"
+          placeholder="说点什么…"
+          placeholder-class="field-placeholder"
+          confirm-type="send"
+          bindinput="onCommentInput"
+          bindconfirm="sendComment"
+        />
+        <view class="send-btn {{commentDraft ? 'is-ready' : ''}}" bindtap="sendComment">发送</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 私信面板 -->
+  <view wx:if="{{messageVisible}}" class="sheet-mask" bindtap="closeMessage" catchtouchmove="noop">
+    <view class="sheet sheet-message" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view>
+          <view class="sheet-title">写给 {{messageAuthor}}</view>
+          <view class="sheet-sub">{{messagePostTitle || '关于这段梦'}} · 仅你们两人可见</view>
+        </view>
+        <view class="sheet-close" bindtap="closeMessage">×</view>
+      </view>
+
+      <scroll-view class="message-thread" scroll-y="true" scroll-into-view="{{messageAnchor}}" enhanced="true" show-scrollbar="false">
+        <view wx:if="{{!messageThread.length}}" class="message-empty">你们还没有说过话。第一句话，可以只是一句「我也梦到过」。</view>
+        <view
+          wx:for="{{messageThread}}"
+          wx:key="id"
+          id="m-{{item.id}}"
+          class="bubble-row {{item.mine ? 'is-mine' : ''}}"
+        >
+          <view class="bubble">
+            <view class="bubble-text">{{item.content}}</view>
+            <view class="bubble-time">{{item.timeLabel}}</view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="message-status">{{messageStatus}}</view>
+
+      <view class="comment-input-row">
+        <input
+          class="comment-input {{!messageCanSend ? 'is-disabled' : ''}}"
+          value="{{messageDraft}}"
+          maxlength="100"
+          disabled="{{!messageCanSend}}"
+          placeholder="{{messageCanSend ? '写一条私信…' : '等对方回复后可以继续'}}"
+          placeholder-class="field-placeholder"
+          confirm-type="send"
+          bindinput="onMessageInput"
+          bindconfirm="sendMessage"
+        />
+        <view
+          class="send-btn {{messageCanSend && messageDraft ? 'is-ready' : ''}}"
+          bindtap="sendMessage"
+        >发送</view>
+      </view>
+    </view>
+  </view>
 </view>

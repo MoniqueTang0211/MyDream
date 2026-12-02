@@ -10,8 +10,8 @@ module.exports = {
   aiEnabled: false,
   aiImageEnabled: false,
 
-  // 广场：只读示例，不开放真实发布/点赞/评论写入
-  squareMode: "readonly",
+  // 广场：本地论坛模式（发布 / 互动 / 私信均写本地存储）；接后端后改为 "cloud"
+  squareMode: "local",
 
   // 助眠音乐：个人主体阶段仅前台播放
   backgroundAudio: false,
