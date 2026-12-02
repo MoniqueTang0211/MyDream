@@ -257,6 +257,35 @@ button::after {
 }
 
 /* ============================================================
+ * 头像色阶（梦境广场 / 旅人主页共用）
+ * 只用于圆形头像底，不承载正文
+ * ============================================================ */
+
+.avatar-tone-0 {
+  background: linear-gradient(145deg, rgba(104, 91, 154, 0.92), rgba(54, 54, 96, 0.92));
+}
+
+.avatar-tone-1 {
+  background: linear-gradient(145deg, rgba(199, 175, 116, 0.40), rgba(104, 91, 154, 0.62));
+}
+
+.avatar-tone-2 {
+  background: linear-gradient(145deg, rgba(147, 133, 192, 0.55), rgba(42, 27, 77, 0.85));
+}
+
+.avatar-tone-3 {
+  background: linear-gradient(145deg, rgba(185, 174, 209, 0.35), rgba(54, 54, 96, 0.88));
+}
+
+.avatar-tone-4 {
+  background: linear-gradient(145deg, rgba(214, 200, 157, 0.34), rgba(104, 91, 154, 0.72));
+}
+
+.avatar-tone-5 {
+  background: linear-gradient(145deg, rgba(120, 118, 168, 0.62), rgba(36, 32, 74, 0.9));
+}
+
+/* ============================================================
  * 空态
  * ============================================================ */
 

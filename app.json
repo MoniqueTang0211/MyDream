@@ -9,6 +9,7 @@
     "pages/alarm/alarm",
     "pages/sleep/sleep",
     "pages/square/square",
+    "pages/square-profile/square-profile",
     "pages/dream-card/dream-card",
     "pages/privacy/privacy",
     "pages/profile/profile"

@@ -73,24 +73,42 @@
 
   <!-- 梦境流 -->
   <view wx:if="{{posts.length}}" class="post-list">
-    <view wx:for="{{posts}}" wx:key="id" class="post-card">
+    <view
+      wx:for="{{posts}}"
+      wx:key="id"
+      class="post-card post-card-{{item.id}} {{focusId === item.id ? 'is-focus' : ''}}"
+    >
       <view class="post-head">
-        <view class="post-avatar avatar-tone-{{item.avatarTone}}">{{item.initial}}</view>
-        <view class="post-meta">
-          <view class="post-name-row">
-            <text class="post-name">{{item.authorName}}</text>
-            <text wx:if="{{item.isMine}}" class="name-badge is-mine">我的</text>
-            <text wx:elif="{{item.isSample}}" class="name-badge is-sample">{{copy.square.badge}}</text>
-          </view>
-          <view class="post-time">{{item.timeLabel}}</view>
-        </view>
         <view
-          wx:if="{{!item.isMine}}"
-          class="msg-btn"
-          hover-class="msg-btn-active"
-          data-id="{{item.id}}"
-          bindtap="openMessage"
-        >私信</view>
+          class="author-hit"
+          hover-class="author-hit-active"
+          data-author="{{item.authorId}}"
+          bindtap="openAuthor"
+        >
+          <view class="post-avatar avatar-tone-{{item.avatarTone}}">{{item.initial}}</view>
+          <view class="post-meta">
+            <view class="post-name-row">
+              <text class="post-name">{{item.authorName}}</text>
+              <text wx:if="{{item.isMine}}" class="name-badge is-mine">我的</text>
+              <text wx:elif="{{item.isSample}}" class="name-badge is-sample">{{copy.square.badge}}</text>
+            </view>
+            <view class="post-time">{{item.timeLabel}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{!item.isMine}}" class="post-head-actions">
+          <view
+            class="follow-btn {{item.following ? 'is-following' : ''}}"
+            catchtap="toggleFollowAuthor"
+            data-author="{{item.authorId}}"
+          >{{item.following ? '已关注' : '关注'}}</view>
+          <view
+            class="msg-btn"
+            hover-class="msg-btn-active"
+            data-id="{{item.id}}"
+            bindtap="openMessage"
+          >私信</view>
+        </view>
       </view>
 
       <view wx:if="{{item.title}}" class="post-title">{{item.title}}</view>

@@ -9,6 +9,7 @@ const STORAGE_KEYS = {
   alarm: "alarm",
   squarePosts: "squarePosts",
   squareMessages: "squareMessages",
+  squareFollows: "squareFollows",
   squareProfile: "squareProfile"
 }
 
@@ -16,6 +17,7 @@ const MAX_DREAMS = 500
 const MAX_READINGS = 100
 const MAX_SQUARE_POSTS = 300
 const MAX_SQUARE_MESSAGES = 500
+const MAX_SQUARE_FOLLOWS = 500
 
 function safeGet(key, fallback) {
   try {
@@ -293,6 +295,30 @@ function writeSquareMessages(list) {
   return safeSet(STORAGE_KEYS.squareMessages, safeList)
 }
 
+function readSquareFollows() {
+  const raw = safeGet(STORAGE_KEYS.squareFollows, [])
+  if (!Array.isArray(raw)) return []
+
+  const result = []
+  raw.forEach((id) => {
+    if (typeof id !== "string" || !id) return
+    if (result.indexOf(id) >= 0) return
+    result.push(id)
+  })
+  return result.slice(0, MAX_SQUARE_FOLLOWS)
+}
+
+function writeSquareFollows(list) {
+  const source = Array.isArray(list) ? list : []
+  const result = []
+  source.forEach((id) => {
+    if (typeof id !== "string" || !id) return
+    if (result.indexOf(id) >= 0) return
+    result.push(id)
+  })
+  return safeSet(STORAGE_KEYS.squareFollows, result.slice(0, MAX_SQUARE_FOLLOWS))
+}
+
 function normalizeSquareProfile(raw) {
   const source = raw && typeof raw === "object" ? raw : {}
   return {
@@ -337,6 +363,8 @@ module.exports = {
   writeSquarePosts,
   readSquareMessages,
   writeSquareMessages,
+  readSquareFollows,
+  writeSquareFollows,
   readSquareProfile,
   writeSquareProfile,
   clearLocalData,

@@ -6,6 +6,7 @@
  */
 const adapter = require("../adapters/local.adapter")
 const seeds = require("../data/square-samples")
+const authorMetas = require("../data/square-authors")
 
 const CURRENT_ID = "me"
 const ANONYMOUS_NAME = "匿名旅人"
@@ -82,13 +83,15 @@ function decorateComment(comment) {
   })
 }
 
-function decorate(post) {
+function decorate(post, follows) {
   const comments = (post.comments || []).map(decorateComment)
+  const followed = follows || []
   return Object.assign({}, post, {
     comments,
     commentCount: comments.length,
     timeLabel: timeLabel(post.createdAt),
-    long: String(post.content || "").length > 88
+    long: String(post.content || "").length > 88,
+    following: followed.indexOf(post.authorId) >= 0
   })
 }
 
@@ -119,13 +122,14 @@ function list(options) {
     posts.sort((a, b) => b.createdAt - a.createdAt)
   }
 
-  return posts.map(decorate)
+  const follows = adapter.readSquareFollows()
+  return posts.map((post) => decorate(post, follows))
 }
 
 function get(id) {
   if (!id) return null
   const post = ensureSeeded().find((item) => String(item.id) === String(id))
-  return post ? decorate(post) : null
+  return post ? decorate(post, adapter.readSquareFollows()) : null
 }
 
 function stats() {
@@ -171,7 +175,7 @@ function create(input) {
   }
 
   adapter.writeSquarePosts([post].concat(ensureSeeded()))
-  return { ok: true, post: decorate(post) }
+  return { ok: true, post: decorate(post, []) }
 }
 
 function mutatePost(id, updater) {
@@ -182,7 +186,7 @@ function mutatePost(id, updater) {
   const next = updater(posts[index])
   posts[index] = next
   adapter.writeSquarePosts(posts)
-  return decorate(next)
+  return decorate(next, adapter.readSquareFollows())
 }
 
 function toggleLike(id) {
@@ -305,6 +309,91 @@ function sendMessage(input) {
   return { ok: true, state: messageState(state.postId) }
 }
 
+/** 当前设备已关注的旅人 id 列表 */
+function followedAuthorIds() {
+  return adapter.readSquareFollows()
+}
+
+function authorPosts(authorId) {
+  const id = String(authorId || CURRENT_ID)
+  const follows = adapter.readSquareFollows()
+  return ensureSeeded()
+    .filter((post) => post.authorId === id)
+    .map((post) => decorate(post, follows))
+}
+
+/**
+ * 旅人主页聚合：帖子数、关注、粉丝、转评赞与情绪分布。
+ * 示例旅人的关注/粉丝数来自 data/square-authors.js；关注后粉丝数 +1。
+ * 本机用户（me）的粉丝数在零后端阶段固定为 0，关注数来自真实关注记录。
+ */
+function authorProfile(authorId) {
+  const id = String(authorId || CURRENT_ID)
+  const isMine = id === CURRENT_ID
+  const posts = ensureSeeded().filter((post) => post.authorId === id)
+  if (!isMine && !posts.length) return null
+
+  const meta = authorMetas[id] || {}
+  const me = adapter.readSquareProfile()
+  const follows = adapter.readSquareFollows()
+  const following = follows.indexOf(id) >= 0
+  const first = posts[0] || {}
+
+  const totalLikes = posts.reduce((sum, post) => sum + post.likes, 0)
+  const totalComments = posts.reduce((sum, post) => sum + (post.comments || []).length, 0)
+  const totalShares = posts.reduce((sum, post) => sum + post.shares, 0)
+
+  const moodMap = {}
+  posts.forEach((post) => {
+    moodMap[post.mood] = (moodMap[post.mood] || 0) + 1
+  })
+  const moods = Object.keys(moodMap)
+    .map((label) => ({ label, count: moodMap[label] }))
+    .sort((a, b) => b.count - a.count)
+
+  return {
+    id,
+    name: isMine ? me.name : first.authorName || "匿名旅人",
+    initial: isMine ? me.initial : first.initial || "梦",
+    avatarTone: typeof first.avatarTone === "number" ? first.avatarTone : 1,
+    bio: isMine ? "在夜里收集片段，也愿意读别人的梦。" : meta.bio || "把梦留在广场的人。",
+    location: isMine ? "这台设备" : meta.location || "",
+    isSample: !isMine && posts.some((post) => post.isSample),
+    isMine,
+    following,
+    followers: isMine ? 0 : Math.max(0, Number(meta.followers) || 0) + (following ? 1 : 0),
+    followingCount: isMine ? follows.length : Math.max(0, Number(meta.following) || 0),
+    postCount: posts.length,
+    totalLikes,
+    totalComments,
+    totalShares,
+    totalInteractions: totalLikes + totalComments + totalShares,
+    moods
+  }
+}
+
+function toggleFollow(authorId) {
+  const id = String(authorId || "")
+  if (!id) return { ok: false, message: "没有找到这位旅人" }
+  if (id === CURRENT_ID) return { ok: false, message: "不能关注自己" }
+
+  const exists = ensureSeeded().some((post) => post.authorId === id)
+  if (!exists) return { ok: false, message: "没有找到这位旅人" }
+
+  const follows = adapter.readSquareFollows()
+  const index = follows.indexOf(id)
+  let following = false
+  if (index >= 0) {
+    follows.splice(index, 1)
+  } else {
+    follows.push(id)
+    following = true
+  }
+
+  adapter.writeSquareFollows(follows)
+  return { ok: true, following, followingCount: follows.length }
+}
+
 module.exports = {
   list,
   get,
@@ -315,5 +404,9 @@ module.exports = {
   markShare,
   addComment,
   messageState,
-  sendMessage
+  sendMessage,
+  followedAuthorIds,
+  authorPosts,
+  authorProfile,
+  toggleFollow
 }

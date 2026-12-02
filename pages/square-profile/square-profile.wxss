@@ -1,0 +1,382 @@
+/* 旅人主页：梦境广场作者的个人页 */
+
+.author-page {
+  padding: 0 var(--gutter) calc(80rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 头部 ---------- */
+
+.author-cover {
+  position: relative;
+  margin-top: 24rpx;
+  padding: 36rpx 32rpx 30rpx;
+  overflow: hidden;
+  border: 2rpx solid var(--border-soft-2);
+  border-radius: var(--radius-xl);
+  background: var(--grad-card-soft);
+}
+
+.cover-moon {
+  position: absolute;
+  right: -50rpx;
+  top: -50rpx;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 36%,
+    rgba(247, 244, 236, 0.26) 0%,
+    rgba(247, 244, 236, 0.05) 55%,
+    transparent 70%
+  );
+}
+
+.cover-star {
+  position: absolute;
+  width: 4rpx;
+  height: 4rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.cover-star-1 {
+  right: 150rpx;
+  top: 40rpx;
+}
+
+.cover-star-2 {
+  right: 82rpx;
+  top: 116rpx;
+  opacity: 0.5;
+}
+
+.author-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.author-avatar {
+  width: 132rpx;
+  height: 132rpx;
+  flex: 0 0 auto;
+  border: 4rpx solid rgba(247, 244, 236, 0.16);
+  border-radius: 50%;
+  color: var(--fg-1);
+  font-size: 46rpx;
+  line-height: 124rpx;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.author-copy {
+  flex: 1;
+  min-width: 0;
+  margin-left: 26rpx;
+}
+
+.author-name-row {
+  display: flex;
+  align-items: center;
+}
+
+.author-name {
+  max-width: 360rpx;
+  overflow: hidden;
+  font-size: var(--fs-display);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.author-badge {
+  height: 34rpx;
+  margin-left: 12rpx;
+  padding: 0 12rpx;
+  border: 2rpx solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  color: var(--gold-soft);
+  font-size: var(--fs-caption);
+  line-height: 30rpx;
+}
+
+.author-badge.is-mine {
+  background: var(--surface-3);
+}
+
+.author-bio {
+  margin-top: 10rpx;
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  line-height: 1.65;
+}
+
+.author-meta {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 10rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.author-actions {
+  position: relative;
+  display: flex;
+  gap: 16rpx;
+  margin-top: 30rpx;
+}
+
+.follow-button {
+  height: 82rpx;
+  flex: 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 24rpx;
+  border: 2rpx solid transparent;
+  border-radius: var(--radius-btn);
+  background: var(--cream);
+  color: var(--fg-on-light);
+  font-size: var(--fs-body-lg);
+  line-height: 1.2;
+}
+
+.follow-button.is-following {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--fg-secondary);
+}
+
+.message-button {
+  height: 82rpx;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--border-active);
+  border-radius: var(--radius-btn);
+  background: var(--surface-2);
+  color: var(--fg-1);
+  font-size: var(--fs-body-lg);
+}
+
+.message-button-active {
+  opacity: 0.75;
+}
+
+.self-publish {
+  width: 100%;
+  margin-top: 30rpx;
+}
+
+/* ---------- 核心数据 ---------- */
+
+.author-stats {
+  display: flex;
+  margin-top: 22rpx;
+  padding: 26rpx 8rpx;
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.author-stat {
+  flex: 1;
+  text-align: center;
+}
+
+.author-stat + .author-stat {
+  border-left: 2rpx solid var(--line-subtle);
+}
+
+.author-stat-value {
+  color: var(--fg-1);
+  font-size: var(--fs-title-lg);
+  font-weight: 600;
+}
+
+.author-stat.is-gold .author-stat-value {
+  color: var(--gold-soft);
+}
+
+.author-stat-label {
+  margin-top: 6rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 面板 ---------- */
+
+.author-panel {
+  margin-top: 22rpx;
+  padding: 26rpx var(--card-pad-x);
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-title {
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+.panel-note {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.reaction-grid {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.reaction-item {
+  flex: 1;
+  padding: 18rpx 0;
+  border: 2rpx solid var(--line-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.reaction-value {
+  color: var(--gold-soft);
+  font-size: var(--fs-title-sm);
+}
+
+.reaction-label {
+  margin-top: 6rpx;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 情绪分布 ---------- */
+
+.mood-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.mood-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 54rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--fg-secondary);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+
+.mood-count {
+  margin-left: 8rpx;
+  color: var(--gold-soft);
+}
+
+/* ---------- 帖子列表 ---------- */
+
+.author-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 36rpx 4rpx 16rpx;
+}
+
+.author-section-title {
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+}
+
+.author-section-count {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.author-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.author-post {
+  padding: 26rpx var(--card-pad-x);
+  border: 2rpx solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--purple-wash);
+  transition: transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.author-post-active {
+  transform: scale(0.99);
+  background: var(--surface-3);
+}
+
+.author-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.author-post-time {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.author-post-title {
+  margin-top: 14rpx;
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.author-post-summary {
+  display: -webkit-box;
+  margin-top: 8rpx;
+  overflow: hidden;
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.author-post-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid var(--line-subtle);
+}
+
+.author-post-counts {
+  display: flex;
+  gap: 20rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.author-post-arrow {
+  color: var(--fg-secondary);
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.author-foot {
+  margin-top: 34rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+  text-align: center;
+}

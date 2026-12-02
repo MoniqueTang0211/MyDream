@@ -14,7 +14,7 @@
 
   <view class="section">
     <view class="section-title">保存了什么</view>
-    <view class="section-copy">梦境标题与内容、当时的情绪、由本地知识库整理出的主题与意象、抽牌记录、梦境卡每周配额，睡前闹钟的时间与铃声偏好，以及你在梦境广场发布的梦、评论、收藏点赞状态与私信记录。全部存放在微信本地存储中。</view>
+    <view class="section-copy">梦境标题与内容、当时的情绪、由本地知识库整理出的主题与意象、抽牌记录、梦境卡每周配额，睡前闹钟的时间与铃声偏好，以及你在梦境广场发布的梦、评论、收藏点赞状态、关注关系与私信记录。全部存放在微信本地存储中。</view>
   </view>
 
   <view class="section">
@@ -34,12 +34,12 @@
 
   <view class="section">
     <view class="section-title">梦境广场</view>
-    <view class="section-copy">广场里的示例内容为虚构情节，用来展示浏览体验。你可以发布自己的梦、收藏、点赞、评论和互发私信，这些内容同样只保存在这台设备上，不会上传；发布时默认匿名，可以自行关闭。</view>
+    <view class="section-copy">广场里的示例内容为虚构情节，用来展示浏览体验。你可以发布自己的梦、收藏、点赞、评论、关注喜欢的旅人并互发私信，这些内容同样只保存在这台设备上，不会上传；发布时默认匿名，可以自行关闭。</view>
   </view>
 
   <view class="section">
     <view class="section-title">删除数据</view>
-    <view class="section-copy">你可以随时清除本机的全部梦境、抽牌记录、梦境卡配额、闹钟设置，以及广场发布与私信记录。清除后无法恢复，也不会影响微信账号本身。</view>
+    <view class="section-copy">你可以随时清除本机的全部梦境、抽牌记录、梦境卡配额、闹钟设置，以及广场发布、关注与私信记录。清除后无法恢复，也不会影响微信账号本身。</view>
     <button class="secondary-button danger" bindtap="clearData">清除本地梦境数据</button>
   </view>
 

@@ -20,6 +20,7 @@ Page({
     mood: "all",
     keyword: "",
     resultCount: 0,
+    focusId: "",
 
     publishVisible: false,
     publishTitle: "",
@@ -46,12 +47,49 @@ Page({
     messageDraft: ""
   },
 
-  onLoad() {
+  onLoad(options) {
     this.refresh()
+
+    const query = options || {}
+    if (query.postId) this.focusPost(query.postId)
+    if (query.publish === "1") this.setData({ publishVisible: true })
+    if (query.message === "1" && query.authorId) this.openMessageByAuthor(query.authorId)
+  },
+
+  onShow() {
+    this.syncFollowStates()
   },
 
   onUnload() {
     if (this.searchTimer) clearTimeout(this.searchTimer)
+    if (this.scrollTimer) clearTimeout(this.scrollTimer)
+    if (this.focusTimer) clearTimeout(this.focusTimer)
+  },
+
+  /** 从旅人主页返回时同步关注状态，避免按钮显示过期 */
+  syncFollowStates() {
+    if (!this.data.posts.length) return
+    const followed = squareService.followedAuthorIds()
+    const posts = this.data.posts.map((post) =>
+      Object.assign({}, post, { following: followed.indexOf(post.authorId) >= 0 })
+    )
+    this.setData({ posts })
+  },
+
+  /** 从旅人主页点进某条梦时，滚动并短暂高亮 */
+  focusPost(postId) {
+    const exists = this.data.posts.some((post) => post.id === postId)
+    if (!exists) return
+
+    this.setData({ focusId: postId })
+    this.scrollTimer = setTimeout(() => {
+      wx.pageScrollTo({
+        selector: `.post-card-${postId}`,
+        duration: 320,
+        fail: () => {}
+      })
+    }, 80)
+    this.focusTimer = setTimeout(() => this.setData({ focusId: "" }), 2800)
   },
 
   refresh() {
@@ -134,6 +172,36 @@ Page({
     const post = squareService.toggleLike(event.currentTarget.dataset.id)
     if (!post) return
     this.syncPost(post)
+  },
+
+  /* ---------- 旅人主页 / 关注 ---------- */
+
+  openAuthor(event) {
+    const authorId = event.currentTarget.dataset.author
+    if (!authorId) return
+    wx.navigateTo({
+      url: `/pages/square-profile/square-profile?authorId=${encodeURIComponent(authorId)}`
+    })
+  },
+
+  toggleFollowAuthor(event) {
+    const authorId = event.currentTarget.dataset.author
+    const result = squareService.toggleFollow(authorId)
+    if (!result.ok) {
+      wx.showToast({ title: result.message, icon: "none" })
+      return
+    }
+
+    const posts = this.data.posts.map((post) =>
+      post.authorId === authorId
+        ? Object.assign({}, post, { following: result.following })
+        : post
+    )
+    this.setData({ posts })
+    wx.showToast({
+      title: result.following ? "已关注" : "已取消关注",
+      icon: "none"
+    })
   },
 
   onShareAppMessage(res) {
@@ -248,7 +316,18 @@ Page({
   /* ---------- 私信 ---------- */
 
   openMessage(event) {
-    const state = squareService.messageState(event.currentTarget.dataset.id)
+    this.openMessageById(event.currentTarget.dataset.id)
+  },
+
+  openMessageByAuthor(authorId) {
+    const post = squareService
+      .list({})
+      .find((item) => item.authorId === authorId && !item.isMine)
+    if (post) this.openMessageById(post.id)
+  },
+
+  openMessageById(postId) {
+    const state = squareService.messageState(postId)
     if (!state.ok) {
       wx.showToast({ title: state.message, icon: "none" })
       return

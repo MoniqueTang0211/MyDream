@@ -1,0 +1,149 @@
+<view class="app-page author-page">
+  <view class="status-safe"></view>
+
+  <view class="nav">
+    <view class="back" bindtap="goBack">‹</view>
+    <view class="nav-title">{{profile && profile.isMine ? '我的主页' : '旅人主页'}}</view>
+    <view class="nav-space"></view>
+  </view>
+
+  <block wx:if="{{missing}}">
+    <view class="ui-empty">
+      <view class="ui-empty-icon"></view>
+      <view class="ui-empty-title">没有找到这位旅人</view>
+      <view class="ui-empty-note">这条主页可能已经不在了，回广场看看别的梦吧。</view>
+      <button class="secondary-button" bindtap="goSquare">回到广场</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{profile}}">
+    <!-- 主页头部 -->
+    <view class="author-cover">
+      <view class="cover-moon"></view>
+      <view class="cover-star cover-star-1"></view>
+      <view class="cover-star cover-star-2"></view>
+
+      <view class="author-main">
+        <view class="author-avatar avatar-tone-{{profile.avatarTone}}">{{profile.initial}}</view>
+        <view class="author-copy">
+          <view class="author-name-row">
+            <text class="author-name">{{profile.name}}</text>
+            <text wx:if="{{profile.isMine}}" class="author-badge is-mine">我</text>
+            <text wx:elif="{{profile.isSample}}" class="author-badge">示例</text>
+          </view>
+          <view class="author-bio">{{profile.bio}}</view>
+          <view class="author-meta">
+            <text wx:if="{{profile.location}}" class="author-meta-item">{{profile.location}}</text>
+            <text class="author-meta-item">{{profile.isMine ? '本地模式' : '梦境广场'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!profile.isMine}}" class="author-actions">
+        <button
+          class="follow-button {{profile.following ? 'is-following' : ''}}"
+          bindtap="toggleFollow"
+        >{{profile.following ? '已关注' : '＋ 关注'}}</button>
+        <view class="message-button" hover-class="message-button-active" bindtap="openMessage">私信</view>
+      </view>
+      <button wx:else class="follow-button self-publish" bindtap="openPublish">分享新的梦</button>
+    </view>
+
+    <!-- 核心数据 -->
+    <view class="author-stats">
+      <view class="author-stat">
+        <view class="author-stat-value">{{profile.postCount}}</view>
+        <view class="author-stat-label">梦境</view>
+      </view>
+      <view class="author-stat">
+        <view class="author-stat-value">{{profile.followingCount}}</view>
+        <view class="author-stat-label">关注</view>
+      </view>
+      <view class="author-stat">
+        <view class="author-stat-value">{{profile.followers}}</view>
+        <view class="author-stat-label">粉丝</view>
+      </view>
+      <view class="author-stat is-gold">
+        <view class="author-stat-value">{{profile.totalInteractions}}</view>
+        <view class="author-stat-label">转评赞</view>
+      </view>
+    </view>
+
+    <!-- 互动拆分 -->
+    <view class="author-panel">
+      <view class="panel-head">
+        <view class="panel-title">{{profile.isMine ? '你的梦被这样回应' : 'TA 的梦被这样回应'}}</view>
+        <view class="panel-note">全部梦境累计</view>
+      </view>
+      <view class="reaction-grid">
+        <view class="reaction-item">
+          <view class="reaction-value">{{profile.totalLikes}}</view>
+          <view class="reaction-label">获赞</view>
+        </view>
+        <view class="reaction-item">
+          <view class="reaction-value">{{profile.totalComments}}</view>
+          <view class="reaction-label">评论</view>
+        </view>
+        <view class="reaction-item">
+          <view class="reaction-value">{{profile.totalShares}}</view>
+          <view class="reaction-label">转发</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 情绪分布 -->
+    <view wx:if="{{profile.moods.length}}" class="author-panel">
+      <view class="panel-head">
+        <view class="panel-title">{{profile.isMine ? '你梦里的情绪' : 'TA 梦里的情绪'}}</view>
+        <view class="panel-note">出现次数</view>
+      </view>
+      <view class="mood-list">
+        <view wx:for="{{profile.moods}}" wx:key="label" class="mood-pill">
+          {{item.label}}<text class="mood-count">{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 帖子列表 -->
+    <view class="author-section-head">
+      <view class="author-section-title">{{profile.isMine ? '我的梦' : 'TA 的梦'}}</view>
+      <view class="author-section-count">共 {{profile.postCount}} 条</view>
+    </view>
+
+    <view wx:if="{{posts.length}}" class="author-post-list">
+      <view
+        wx:for="{{posts}}"
+        wx:key="id"
+        class="author-post"
+        hover-class="author-post-active"
+        data-id="{{item.id}}"
+        bindtap="openPost"
+      >
+        <view class="author-post-head">
+          <text class="author-post-time">{{item.timeLabel}}</text>
+          <view class="ui-tag">{{item.mood}}</view>
+        </view>
+        <view wx:if="{{item.title}}" class="author-post-title">{{item.title}}</view>
+        <view class="author-post-summary">{{item.content}}</view>
+        <view class="author-post-foot">
+          <view class="author-post-counts">
+            <text>赞 {{item.likes}}</text>
+            <text>藏 {{item.favorites}}</text>
+            <text>评 {{item.commentCount}}</text>
+            <text>转 {{item.shares}}</text>
+          </view>
+          <text class="author-post-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="ui-empty">
+      <view class="ui-empty-icon"></view>
+      <view class="ui-empty-title">还没有发布过梦</view>
+      <view class="ui-empty-note">把醒来还记得的那一段写下来，它会出现在这里。</view>
+      <button class="secondary-button" bindtap="openPublish">分享第一个梦</button>
+    </view>
+
+    <view class="author-foot">{{profile.isSample ? '示例旅人 · 主页内容为虚构' : '本地演示 · 关注与私信只保存在这台设备上'}}</view>
+  </block>
+</view>
