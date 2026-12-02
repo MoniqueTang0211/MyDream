@@ -21,9 +21,11 @@ page {
 
 .tarot-page {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 0 var(--gutter-wide) calc(40rpx + env(safe-area-inset-bottom));
+  padding: 0 var(--gutter-wide) calc(36rpx + env(safe-area-inset-bottom));
   overflow-x: hidden;
   background: var(--grad-tarot-page);
 }
@@ -81,15 +83,19 @@ page {
 .tarot-main {
   position: relative;
   z-index: var(--z-content);
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: calc(100vh - var(--status-safe) - var(--nav-h) - env(safe-area-inset-bottom));
-  padding-top: 8rpx;
+  width: 100%;
+  min-height: 0;
+  padding-top: 4rpx;
 }
 
 .tarot-heading {
-  height: 80rpx;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 88rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,6 +106,18 @@ page {
   letter-spacing: 4rpx;
   text-align: center;
   animation: fadeUp var(--dur-slow) ease both;
+}
+
+/* 视觉中心：水晶球 + 操作区作为一个整体垂直居中，占满导航以下的空间 */
+.tarot-stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 48rpx;
 }
 
 /* ---------- 水晶球 ---------- */
@@ -116,12 +134,12 @@ page {
 
 .orb-stage.is-large {
   height: 520rpx;
-  margin: 20rpx 0 70rpx;
+  margin: 8rpx 0 56rpx;
 }
 
 .orb-stage.is-small {
-  height: 210rpx;
-  margin: 0 0 24rpx;
+  height: 176rpx;
+  margin: 0 0 34rpx;
 }
 
 .orb-halo {
@@ -170,13 +188,13 @@ page {
 }
 
 .is-large .orb {
-  width: 420rpx;
-  height: 420rpx;
+  width: 460rpx;
+  height: 460rpx;
 }
 
 .is-small .orb {
-  width: 150rpx;
-  height: 150rpx;
+  width: 132rpx;
+  height: 132rpx;
   background:
     radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.7), transparent 35%),
     radial-gradient(circle at center, rgba(160, 80, 140, 0.5) 0%, rgba(192, 132, 168, 0.85) 100%);
@@ -287,6 +305,7 @@ page {
 
 .tarot-content {
   width: 100%;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -295,21 +314,23 @@ page {
 .initial-panel {
   width: 100%;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   animation: fadeUp .5s .1s ease both;
 }
 
 .connect-button {
-  width: 440rpx;
+  width: 100%;
+  max-width: 520rpx;
   height: var(--btn-h);
   border: 0;
   border-radius: var(--radius-xl);
   background: var(--gold-bright);
   color: var(--bg-tarot);
   font-family: var(--font-serif);
-  font-size: var(--fs-title-sm);
+  font-size: var(--fs-title);
   font-weight: 700;
-  letter-spacing: 2rpx;
+  letter-spacing: 4rpx;
   line-height: 1.2;
   box-shadow: var(--shadow-float);
 }
@@ -328,14 +349,14 @@ page {
 
 .connecting-note {
   color: var(--fg-tertiary);
-  font-size: var(--fs-note);
-  letter-spacing: 2rpx;
+  font-size: var(--fs-body-lg);
+  letter-spacing: 3rpx;
 }
 
 .skip-button {
   height: 64rpx;
   margin-top: var(--space-4);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
   border: 2rpx solid var(--border-tarot);
   border-radius: var(--radius-pill);
   color: var(--gold-bright);
@@ -348,111 +369,240 @@ page {
   flex-direction: column;
   align-items: center;
   width: 100%;
+  animation: fadeUp .4s ease both;
+}
+
+.field-label {
+  margin-bottom: 22rpx;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  letter-spacing: 6rpx;
+  text-align: center;
 }
 
 .topic-row {
+  width: 100%;
   display: flex;
-  gap: 14rpx;
-  margin-bottom: 22rpx;
-  animation: fadeUp .4s ease both;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 50rpx;
 }
 
 .topic-chip {
   box-sizing: border-box;
-  height: 56rpx;
+  min-width: 140rpx;
+  height: 64rpx;
   padding: 0 26rpx;
-  border: 2rpx solid var(--border-tarot);
-  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  background: var(--bg-tarot-card);
   color: var(--fg-lavender);
-  font-size: var(--fs-note);
-  line-height: 52rpx;
-  transition: border-color .22s ease, background .22s ease, color .22s ease;
+  font-size: var(--fs-body);
+  transition: border-color .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease;
 }
 
 .topic-chip.active {
   border-color: var(--gold-deep);
-  background: rgba(247, 208, 138, 0.14);
+  background: var(--bg-tarot-alt);
   color: var(--gold-bright);
+  box-shadow: 0 0 24rpx rgba(247, 208, 138, 0.28);
 }
+
+/* ---------- 牌阵：左右并排，直接露出牌面 ---------- */
 
 .spread-list {
   width: 100%;
-  max-width: 620rpx;
-  margin-top: 4rpx;
-  animation: fadeUp .4s ease both;
+  display: flex;
+  align-items: stretch;
+  gap: 22rpx;
 }
 
 .spread-card {
-  width: 100%;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: 24rpx 26rpx;
-  border: 2rpx solid var(--border-tarot);
-  border-radius: var(--radius-lg);
-  background: var(--bg-tarot-card);
-  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+  padding: 24rpx 20rpx 28rpx;
+  border: 2rpx solid var(--border-gold);
+  border-radius: var(--radius-card);
+  background: linear-gradient(165deg, var(--bg-tarot-card) 0%, var(--bg-tarot) 100%);
+  box-shadow: inset 0 0 42rpx rgba(17, 11, 41, 0.9);
+  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease, transform .18s ease;
 }
 
-.spread-card + .spread-card {
-  margin-top: 18rpx;
+/* 顶部一道金线，做出牌匣封条的感觉 */
+.spread-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 96rpx;
+  height: 2rpx;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  transform: translateX(-50%);
+  opacity: .45;
+  transition: opacity .25s ease;
+}
+
+.spread-card-press {
+  transform: scale(.985);
 }
 
 .spread-card.active {
   border-color: var(--gold-deep);
-  background: var(--bg-tarot-alt);
-  box-shadow: 0 0 26rpx rgba(247, 208, 138, 0.32);
+  background: linear-gradient(165deg, var(--bg-tarot-alt) 0%, var(--bg-tarot-card) 100%);
+  box-shadow: 0 0 34rpx rgba(247, 208, 138, 0.26), inset 0 0 30rpx rgba(247, 208, 138, 0.06);
 }
 
-.spread-copy {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
+.spread-card.active::before {
+  opacity: 1;
+}
+
+.spread-illustration {
+  position: relative;
+  width: 100%;
+  height: 200rpx;
+  margin-bottom: 20rpx;
+}
+
+.spread-glow {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 240rpx;
+  height: 240rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(128, 208, 199, 0.16) 0%, transparent 68%);
+  transform: translate(-50%, -50%);
+  transition: background .3s ease;
+}
+
+.spread-card.active .spread-glow {
+  background: radial-gradient(circle, rgba(247, 208, 138, 0.22) 0%, transparent 70%);
+}
+
+.mini-card {
+  position: absolute;
+  left: 50%;
+  bottom: 16rpx;
+  box-sizing: border-box;
+  width: 84rpx;
+  height: 138rpx;
+  border: 2rpx solid var(--border-tarot);
+  border-radius: var(--radius-xs);
+  background: var(--grad-tarot-card);
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 240%;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+/* 牌背纹样：细密虚线内框 */
+.mini-card::after {
+  content: "";
+  position: absolute;
+  left: 6rpx;
+  top: 6rpx;
+  right: 6rpx;
+  bottom: 6rpx;
+  border: 1rpx dashed rgba(247, 208, 138, 0.32);
+  border-radius: 4rpx;
+}
+
+.is-single .mini-card {
+  width: 112rpx;
+  height: 178rpx;
+  bottom: 12rpx;
+}
+
+.spread-card.active .mini-card {
+  border-color: var(--gold-bright);
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.5), 0 0 18rpx rgba(247, 208, 138, 0.32);
 }
 
 .spread-name {
-  color: var(--gold-bright);
+  color: var(--fg-strong);
   font-family: var(--font-serif);
   font-size: var(--fs-title);
   font-weight: 700;
+  letter-spacing: 6rpx;
+  text-indent: 6rpx;
+}
+
+.spread-card.active .spread-name {
+  color: var(--gold-bright);
 }
 
 .spread-desc {
-  margin-top: 8rpx;
-  color: var(--fg-lavender);
+  margin-top: 10rpx;
+  color: var(--fg-tertiary);
   font-size: var(--fs-note);
   line-height: 1.5;
+  letter-spacing: 1rpx;
+  text-align: center;
 }
 
-.spread-count {
+.spread-check {
+  position: absolute;
+  right: 14rpx;
+  top: 14rpx;
   box-sizing: border-box;
-  width: 64rpx;
-  height: var(--btn-h);
-  margin-left: var(--space-3);
-  flex: 0 0 auto;
+  width: 34rpx;
+  height: 34rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid var(--gold-bright);
-  border-radius: var(--radius-sm);
-  background: var(--grad-tarot-card);
-  color: var(--gold-bright);
-  font-size: var(--fs-body);
-  font-weight: 700;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 50%;
+  transition: border-color .25s ease, background .25s ease;
+}
+
+.spread-check::after {
+  content: "";
+  width: 8rpx;
+  height: 15rpx;
+  margin-top: -3rpx;
+  border-right: 3rpx solid var(--bg-tarot);
+  border-bottom: 3rpx solid var(--bg-tarot);
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.spread-card.active .spread-check {
+  border-color: var(--gold-bright);
+  background: var(--gold-bright);
+}
+
+.spread-card.active .spread-check::after {
+  opacity: 1;
 }
 
 .fan-stage {
   position: relative;
   width: 100%;
-  height: 660rpx;
+  height: 386rpx;
   animation: fadeUp .4s ease both;
 }
 
 .fan-progress {
   position: absolute;
-  right: 8rpx;
-  top: -12rpx;
+  right: 0;
+  top: 0;
   z-index: 20;
+  height: 46rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
   color: var(--gold-soft);
   font-size: var(--fs-caption);
   letter-spacing: 2rpx;
@@ -461,6 +611,7 @@ page {
 .fan-card-slot {
   position: absolute;
   left: 50%;
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
 }
 
 .fan-card {
@@ -470,10 +621,10 @@ page {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  border: 2rpx solid var(--gold-bright);
-  border-radius: var(--radius-sm);
+  border: 2rpx solid var(--border-tarot);
+  border-radius: var(--radius-xs);
   background: var(--grad-tarot-card);
-  box-shadow: var(--tarot-card-shadow);
+  box-shadow: 0 10rpx 22rpx rgba(0, 0, 0, 0.55);
   overflow: hidden;
   animation: cardFanOut .72s cubic-bezier(.2, .8, .2, 1) both;
 }
@@ -492,10 +643,10 @@ page {
 
 .fan-card-inner {
   position: absolute;
-  left: 8rpx;
-  top: 8rpx;
-  right: 8rpx;
-  bottom: 8rpx;
+  left: 10rpx;
+  top: 10rpx;
+  right: 10rpx;
+  bottom: 10rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -504,27 +655,31 @@ page {
 }
 
 .fan-card-ring {
-  width: 18rpx;
-  height: 18rpx;
+  width: 22rpx;
+  height: 22rpx;
   border: 2rpx solid rgba(247, 208, 138, 0.65);
   border-radius: 50%;
 }
 
 .fan-card.selected {
-  border-color: var(--fg-strong);
-  box-shadow: 0 0 28rpx var(--tarot-selected-glow);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 30rpx var(--tarot-selected-glow), inset 0 0 22rpx rgba(247, 208, 138, 0.35);
+}
+
+.fan-card.selected .fan-card-inner {
+  border-color: rgba(247, 208, 138, 0.75);
 }
 
 .fan-hint {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 4rpx;
   color: var(--fg-lavender);
   font-size: var(--fs-note);
-  letter-spacing: 2rpx;
+  letter-spacing: 3rpx;
   text-align: center;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 /* ---------- 动效 ---------- */

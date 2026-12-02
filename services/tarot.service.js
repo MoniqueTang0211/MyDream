@@ -78,6 +78,14 @@ function deal(spreadId) {
     }))
 }
 
+/**
+ * 整副牌：抽牌页要把全部牌面扇形铺开，让用户自己挑。
+ * 只暴露 id，不把牌义带到页面数据里。
+ */
+function deck() {
+  return shuffle(cards).map((card) => ({ cardId: card.id }))
+}
+
 function getCard(cardId) {
   return CARD_MAP[cardId] || null
 }
@@ -281,7 +289,8 @@ function detail(reading) {
     spreadId: reading.spreadId,
     spreadName: spread.name,
     topic: topic.id,
-    topicName: topic.id ? topic.name : "",
+    // 「随心测」的 id 为空串，仍要把名字带到结果页，方便看出这次用的是哪种问法
+    topicName: topic.name,
     createdAt: reading.createdAt,
     summary: reading.summary,
     // 老数据没有分层解读时按需生成，仅用于展示，不回写存储
@@ -299,6 +308,7 @@ module.exports = {
   TOPICS: topicLib.TOPICS,
   READING_VERSION,
   deal,
+  deck,
   save,
   get,
   detail,

@@ -6,6 +6,29 @@ const SPREAD_SELECT_DELAY = 420
 const NAVIGATE_DELAY = 260
 const PARTICLE_DIRECTIONS = 8
 
+// 抽牌页把整副牌铺开，参数集中在这里便于调扇形弧度
+const FAN_MAX_ANGLE = 80
+const FAN_CARD_WIDTH = 130
+const FAN_CARD_HEIGHT = 230
+const FAN_CARD_BOTTOM = 56
+const FAN_CARD_ORIGIN = "center 190%"
+const FAN_DELAY_STEP = 0.028
+
+// 牌阵卡片里的牌面预览：一张单卡，三张微扇形
+const PREVIEW_ANGLES = {
+  1: [0],
+  3: [-20, 0, 20]
+}
+
+function withPreview(spreads) {
+  return spreads.map((spread) => {
+    const angles = PREVIEW_ANGLES[spread.cards] || PREVIEW_ANGLES[1]
+    return Object.assign({}, spread, {
+      preview: angles.map((rotate, index) => ({ id: index, rotate }))
+    })
+  })
+}
+
 function createStars(count) {
   return Array.from({ length: count }).map((_, index) => ({
     id: index,
@@ -47,7 +70,7 @@ Page({
     selectedSpread: "",
     topic: "",
     topics: tarotService.TOPICS,
-    spreads: tarotService.SPREADS,
+    spreads: withPreview(tarotService.SPREADS),
     stars: [],
     burstParticles: [],
     inflowParticles: [],
@@ -127,33 +150,24 @@ Page({
     }, SPREAD_SELECT_DELAY)
   },
 
+  /** 抽牌页铺开整副牌，扇形弧度由牌数均分 */
   buildFanCards(spreadId) {
-    const spread = tarotService.SPREADS.find((item) => item.id === spreadId)
-    const dealt = tarotService.deal(spreadId)
-    const count = spread ? spread.cards : 1
-    const maxAngle = count > 3 ? 42 : 20
-    const origin = count > 3 ? "center 180%" : "center 250%"
-    const width = count > 3 ? 60 : 84
-    const height = count > 3 ? 105 : 147
+    const dealt = tarotService.deck()
+    const total = dealt.length
+    const step = total > 1 ? FAN_MAX_ANGLE / (total - 1) : 0
 
-    return dealt.map((item, index) => {
-      const rotate = count === 1
-        ? 0
-        : -maxAngle + ((maxAngle * 2) / (count - 1)) * index
-
-      return {
-        id: `${spreadId}-${index}`,
-        cardId: item.cardId,
-        selected: false,
-        rotate: Number(rotate.toFixed(2)),
-        origin,
-        width,
-        height,
-        bottom: count === 1 ? 170 : 74,
-        delay: Number((index * 0.08).toFixed(2)),
-        zIndex: index + 1
-      }
-    })
+    return dealt.map((item, index) => ({
+      id: `${spreadId}-${index}`,
+      cardId: item.cardId,
+      selected: false,
+      rotate: Number((-FAN_MAX_ANGLE / 2 + step * index).toFixed(2)),
+      origin: FAN_CARD_ORIGIN,
+      width: FAN_CARD_WIDTH,
+      height: FAN_CARD_HEIGHT,
+      bottom: FAN_CARD_BOTTOM,
+      delay: Number((index * FAN_DELAY_STEP).toFixed(3)),
+      zIndex: index + 1
+    }))
   },
 
   onCardTap(event) {

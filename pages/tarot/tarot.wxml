@@ -22,93 +22,107 @@
       <text wx:elif="{{state === 'fanOut'}}">{{copy.tarot.headingFan}}</text>
     </view>
 
-    <view class="orb-stage {{state === 'initial' || state === 'connecting' ? 'is-large' : 'is-small'}} {{state === 'connecting' ? 'is-connecting' : ''}}">
-      <view class="orb-halo"></view>
-      <view class="orb">
-        <view wx:if="{{state === 'connecting'}}" class="vortex-layer">
-          <view class="vortex-blob vortex-pink"></view>
-          <view class="vortex-blob vortex-gold"></view>
-        </view>
-      </view>
-
-      <view wx:if="{{state === 'connecting'}}" class="particle-field">
-        <view
-          wx:for="{{burstParticles}}"
-          wx:key="id"
-          class="particle burst particle-dir-{{item.dir}}"
-          style="animation-delay:{{item.delay}}s;"
-        >
-          <view class="particle-dot {{item.gold ? 'gold' : ''}}" style="width:{{item.size}}rpx;height:{{item.size}}rpx;"></view>
-        </view>
-        <view
-          wx:for="{{inflowParticles}}"
-          wx:key="id"
-          class="particle inflow particle-dir-{{item.dir}}"
-          style="animation-delay:{{item.delay}}s;"
-        >
-          <view class="particle-dot {{item.pink ? 'pink' : 'gold'}}" style="width:{{item.size}}rpx;height:{{item.size}}rpx;"></view>
-        </view>
-      </view>
-    </view>
-
-    <view class="tarot-content">
-      <view wx:if="{{state === 'connecting'}}" class="connecting-panel">
-        <view class="connecting-note">{{copy.tarot.connecting}}</view>
-        <view class="skip-button" bindtap="onSkipConnect">{{copy.tarot.skip}}</view>
-      </view>
-
-      <view wx:if="{{state === 'initial'}}" class="initial-panel">
-        <button class="connect-button" hover-class="connect-button-active" bindtap="onConnect">{{copy.tarot.connect}}</button>
-      </view>
-
-      <view wx:elif="{{state === 'spread'}}" class="spread-stage">
-        <view class="topic-row">
-          <view
-            wx:for="{{topics}}"
-            wx:key="id"
-            class="topic-chip {{topic === item.id ? 'active' : ''}}"
-            data-id="{{item.id}}"
-            bindtap="onSelectTopic"
-          >{{item.name}}</view>
-        </view>
-
-        <view class="spread-list">
-          <view
-            wx:for="{{spreads}}"
-            wx:key="id"
-            class="spread-card {{activeSpread === item.id ? 'active' : ''}}"
-            data-id="{{item.id}}"
-            bindtap="onSelectSpread"
-          >
-            <view class="spread-copy">
-              <view class="spread-name">{{item.name}}</view>
-              <view class="spread-desc">{{item.desc}}</view>
-            </view>
-            <view class="spread-count">{{item.cards}}</view>
+    <view class="tarot-stage">
+      <view class="orb-stage {{state === 'initial' || state === 'connecting' ? 'is-large' : 'is-small'}} {{state === 'connecting' ? 'is-connecting' : ''}}">
+        <view class="orb-halo"></view>
+        <view class="orb">
+          <view wx:if="{{state === 'connecting'}}" class="vortex-layer">
+            <view class="vortex-blob vortex-pink"></view>
+            <view class="vortex-blob vortex-gold"></view>
           </view>
         </view>
-      </view>
 
-      <view wx:elif="{{state === 'fanOut'}}" class="fan-stage">
-        <view class="fan-progress">{{selectedCount}} / {{requiredCount}}</view>
-        <view
-          wx:for="{{fanCards}}"
-          wx:key="id"
-          class="fan-card-slot"
-          style="width:{{item.width}}rpx;height:{{item.height}}rpx;bottom:{{item.bottom}}rpx;z-index:{{item.zIndex}};transform:translateX(-50%) rotate({{item.rotate}}deg);transform-origin:{{item.origin}};"
-        >
+        <view wx:if="{{state === 'connecting'}}" class="particle-field">
           <view
-            class="fan-card {{item.selected ? 'selected' : ''}}"
-            data-index="{{index}}"
-            bindtap="onCardTap"
+            wx:for="{{burstParticles}}"
+            wx:key="id"
+            class="particle burst particle-dir-{{item.dir}}"
             style="animation-delay:{{item.delay}}s;"
           >
-            <view class="fan-card-inner">
-              <view class="fan-card-ring"></view>
+            <view class="particle-dot {{item.gold ? 'gold' : ''}}" style="width:{{item.size}}rpx;height:{{item.size}}rpx;"></view>
+          </view>
+          <view
+            wx:for="{{inflowParticles}}"
+            wx:key="id"
+            class="particle inflow particle-dir-{{item.dir}}"
+            style="animation-delay:{{item.delay}}s;"
+          >
+            <view class="particle-dot {{item.pink ? 'pink' : 'gold'}}" style="width:{{item.size}}rpx;height:{{item.size}}rpx;"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="tarot-content">
+        <view wx:if="{{state === 'connecting'}}" class="connecting-panel">
+          <view class="connecting-note">{{copy.tarot.connecting}}</view>
+          <view class="skip-button" bindtap="onSkipConnect">{{copy.tarot.skip}}</view>
+        </view>
+
+        <view wx:if="{{state === 'initial'}}" class="initial-panel">
+          <button class="connect-button" hover-class="connect-button-active" bindtap="onConnect">{{copy.tarot.connect}}</button>
+        </view>
+
+        <view wx:elif="{{state === 'spread'}}" class="spread-stage">
+          <view class="field-label">{{copy.tarot.topicLabel}}</view>
+
+          <view class="topic-row">
+            <view
+              wx:for="{{topics}}"
+              wx:key="id"
+              class="topic-chip {{topic === item.id ? 'active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onSelectTopic"
+            >{{item.name}}</view>
+          </view>
+
+          <view class="spread-list">
+            <view
+              wx:for="{{spreads}}"
+              wx:for-item="spread"
+              wx:key="id"
+              class="spread-card {{activeSpread === spread.id ? 'active' : ''}} {{spread.cards === 1 ? 'is-single' : 'is-fan'}}"
+              hover-class="spread-card-press"
+              data-id="{{spread.id}}"
+              bindtap="onSelectSpread"
+            >
+              <view class="spread-illustration">
+                <view class="spread-glow"></view>
+                <view
+                  wx:for="{{spread.preview}}"
+                  wx:for-item="preview"
+                  wx:key="id"
+                  class="mini-card"
+                  style="transform:translateX(-50%) rotate({{preview.rotate}}deg);"
+                ></view>
+              </view>
+              <view class="spread-name">{{spread.name}}</view>
+              <view class="spread-desc">{{spread.desc}}</view>
+              <view class="spread-check"></view>
             </view>
           </view>
         </view>
-        <view class="fan-hint">{{requiredCount > 1 ? copy.tarot.hintThree : copy.tarot.hintOne}}</view>
+
+        <view wx:elif="{{state === 'fanOut'}}" class="fan-stage">
+          <view class="fan-progress">{{selectedCount}} / {{requiredCount}}</view>
+          <view
+            wx:for="{{fanCards}}"
+            wx:key="id"
+            class="fan-card-slot"
+            style="width:{{item.width}}rpx;height:{{item.height}}rpx;bottom:{{item.bottom}}rpx;z-index:{{item.selected ? 40 : item.zIndex}};transform:translateX(-50%) translateY({{item.selected ? -30 : 0}}rpx) rotate({{item.rotate}}deg);transform-origin:{{item.origin}};"
+          >
+            <view
+              class="fan-card {{item.selected ? 'selected' : ''}}"
+              data-index="{{index}}"
+              bindtap="onCardTap"
+              style="animation-delay:{{item.delay}}s;"
+            >
+              <view class="fan-card-inner">
+                <view class="fan-card-ring"></view>
+              </view>
+            </view>
+          </view>
+          <view class="fan-hint">{{requiredCount > 1 ? copy.tarot.hintThree : copy.tarot.hintOne}}</view>
+        </view>
       </view>
     </view>
   </view>
