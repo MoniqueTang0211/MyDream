@@ -1,7 +1,14 @@
 const { square: squareService } = require("../../services/index")
 const copy = require("../../config/copy")
+const guard = require("../../utils/text-guard")
 
 const MOODS = ["平静", "喜悦", "困惑", "焦虑", "恐惧", "温柔"]
+
+const VISIBILITY_OPTIONS = [
+  { id: "public", label: "公开", note: "所有旅人可见，会出现在梦境广场" },
+  { id: "followers", label: "仅粉丝可见", note: "只有关注你的人能看到" },
+  { id: "private", label: "私密", note: "所有人不可见，只保存在你的主页" }
+]
 
 Page({
   data: {
@@ -29,12 +36,17 @@ Page({
     publishMood: "平静",
     publishMoods: MOODS,
     publishAnonymous: true,
+    visibilityOptions: VISIBILITY_OPTIONS,
+    publishVisibility: "public",
+    publishVisibilityLabel: "公开",
+    publishCheck: null,
 
     commentVisible: false,
     commentPostId: "",
     commentPost: null,
     commentAnchor: "",
     commentDraft: "",
+    commentCheck: null,
 
     messageVisible: false,
     messagePostId: "",
@@ -44,7 +56,8 @@ Page({
     messageCanSend: true,
     messageStatus: "",
     messageAnchor: "",
-    messageDraft: ""
+    messageDraft: "",
+    messageCheck: null
   },
 
   onLoad(options) {
@@ -52,7 +65,7 @@ Page({
 
     const query = options || {}
     if (query.postId) this.focusPost(query.postId)
-    if (query.publish === "1") this.setData({ publishVisible: true })
+    if (query.publish === "1") this.openPublish()
     if (query.message === "1" && query.authorId) this.openMessageByAuthor(query.authorId)
   },
 
@@ -64,12 +77,22 @@ Page({
     if (this.searchTimer) clearTimeout(this.searchTimer)
     if (this.scrollTimer) clearTimeout(this.scrollTimer)
     if (this.focusTimer) clearTimeout(this.focusTimer)
+    if (this.reviewTimer) clearTimeout(this.reviewTimer)
   },
 
-  /** 从旅人主页返回时同步关注状态，避免按钮显示过期 */
+  /** 从旅人主页返回时同步关注状态；关注关系变化时刷新，带出仅粉丝可见的梦 */
   syncFollowStates() {
-    if (!this.data.posts.length) return
     const followed = squareService.followedAuthorIds()
+    const followKey = followed.slice().sort().join("|")
+    const changed = this.followKey !== undefined && this.followKey !== followKey
+    this.followKey = followKey
+
+    if (changed) {
+      this.refresh()
+      return
+    }
+    if (!this.data.posts.length) return
+
     const posts = this.data.posts.map((post) =>
       Object.assign({}, post, { following: followed.indexOf(post.authorId) >= 0 })
     )
@@ -104,6 +127,69 @@ Page({
 
   goBack() {
     wx.navigateBack({ fail: () => wx.reLaunch({ url: "/pages/home/home" }) })
+  },
+
+  openMyProfile() {
+    wx.navigateTo({ url: "/pages/square-profile/square-profile?authorId=me" })
+  },
+
+  /** 把命中结果整理成一句可直接展示的提示 */
+  sensitiveMessage(check, action) {
+    const first = check && check.hits && check.hits[0]
+    if (!first) return `内容包含敏感词，请修改后再${action}。`
+    return `${first.positionLabel}附近含「${first.word}」（${first.categoryLabel}），请修改后再${action}。`
+  },
+
+  buildPublishCheck(titleCheck, contentCheck) {
+    const hits = []
+    titleCheck.hits.forEach((hit) => {
+      hits.push({
+        key: `t-${hit.index}`,
+        field: "标题",
+        position: hit.positionLabel,
+        word: hit.word,
+        categoryLabel: hit.categoryLabel
+      })
+    })
+    contentCheck.hits.forEach((hit) => {
+      hits.push({
+        key: `c-${hit.index}`,
+        field: "正文",
+        position: hit.positionLabel,
+        word: hit.word,
+        categoryLabel: hit.categoryLabel
+      })
+    })
+
+    const first = hits[0]
+    return {
+      total: titleCheck.total + contentCheck.total,
+      hits: hits.slice(0, 6),
+      contentSegments: contentCheck.segments,
+      message: first
+        ? `${first.field}${first.position}附近含「${first.word}」（${first.categoryLabel}），请修改后再发布。`
+        : ""
+    }
+  },
+
+  /** 本地模拟后台审核：延迟刷新，让「审核中」变为审核结果 */
+  scheduleReview(postId, visibility) {
+    if (this.reviewTimer) clearTimeout(this.reviewTimer)
+    this.reviewTimer = setTimeout(() => {
+      this.refresh()
+      const post = squareService.get(postId)
+      if (!post) return
+      if (post.reviewStatus === "rejected") {
+        wx.showToast({ title: "内容未通过审核，请修改后重发", icon: "none" })
+        return
+      }
+      if (post.reviewStatus === "approved") {
+        wx.showToast({
+          title: visibility === "private" ? "审核通过 · 可在主页查看" : "审核通过，已展示",
+          icon: "none"
+        })
+      }
+    }, squareService.reviewDelay + 400)
   },
 
   noop() {},
@@ -150,7 +236,20 @@ Page({
     if (index < 0) return
 
     const patch = {}
-    ;["likes", "liked", "favorites", "favorited", "shares", "comments", "commentCount", "long"].forEach(
+    ;[
+      "likes",
+      "liked",
+      "favorites",
+      "favorited",
+      "shares",
+      "comments",
+      "commentCount",
+      "long",
+      "visibility",
+      "visibilityLabel",
+      "reviewStatus",
+      "reviewLabel"
+    ].forEach(
       (key) => {
         if (post[key] !== undefined) patch[`posts[${index}].${key}`] = post[key]
       }
@@ -192,12 +291,8 @@ Page({
       return
     }
 
-    const posts = this.data.posts.map((post) =>
-      post.authorId === authorId
-        ? Object.assign({}, post, { following: result.following })
-        : post
-    )
-    this.setData({ posts })
+    this.refresh()
+    this.followKey = squareService.followedAuthorIds().slice().sort().join("|")
     wx.showToast({
       title: result.following ? "已关注" : "已取消关注",
       icon: "none"
@@ -233,7 +328,8 @@ Page({
       commentPostId: id,
       commentPost: post,
       commentAnchor: comments.length ? `c-${comments[comments.length - 1].id}` : "",
-      commentDraft: ""
+      commentDraft: "",
+      commentCheck: null
     })
   },
 
@@ -242,15 +338,32 @@ Page({
   },
 
   onCommentInput(event) {
-    this.setData({ commentDraft: event.detail.value })
+    const patch = { commentDraft: event.detail.value }
+    if (this.data.commentCheck) patch.commentCheck = null
+    this.setData(patch)
   },
 
   sendComment() {
+    const check = guard.scan(this.data.commentDraft)
+    if (!check.ok) {
+      this.setData({
+        commentCheck: { message: this.sensitiveMessage(check, "发送") }
+      })
+      return
+    }
+    this.setData({ commentCheck: null })
+
     const result = squareService.addComment(
       this.data.commentPostId,
       this.data.commentDraft
     )
     if (!result.ok) {
+      if (result.code === "SENSITIVE" && result.check) {
+        this.setData({
+          commentCheck: { message: this.sensitiveMessage(result.check, "发送") }
+        })
+        return
+      }
       wx.showToast({ title: result.message, icon: "none" })
       return
     }
@@ -261,7 +374,7 @@ Page({
   /* ---------- 发布 ---------- */
 
   openPublish() {
-    this.setData({ publishVisible: true })
+    this.setData({ publishVisible: true, publishCheck: null })
   },
 
   closePublish() {
@@ -269,16 +382,30 @@ Page({
   },
 
   onPublishTitle(event) {
-    this.setData({ publishTitle: event.detail.value })
+    const patch = { publishTitle: event.detail.value }
+    if (this.data.publishCheck) patch.publishCheck = null
+    this.setData(patch)
   },
 
   onPublishContent(event) {
     const value = event.detail.value
-    this.setData({ publishContent: value, publishLength: value.length })
+    const patch = { publishContent: value, publishLength: value.length }
+    if (this.data.publishCheck) patch.publishCheck = null
+    this.setData(patch)
   },
 
   selectPublishMood(event) {
     this.setData({ publishMood: event.currentTarget.dataset.mood })
+  },
+
+  selectVisibility(event) {
+    const id = event.currentTarget.dataset.id
+    const option = this.data.visibilityOptions.find((item) => item.id === id)
+    if (!option) return
+    this.setData({
+      publishVisibility: option.id,
+      publishVisibilityLabel: option.label
+    })
   },
 
   toggleAnonymous() {
@@ -286,14 +413,35 @@ Page({
   },
 
   submitPublish() {
+    const titleCheck = guard.scan(this.data.publishTitle)
+    const contentCheck = guard.scan(this.data.publishContent)
+    if (!titleCheck.ok || !contentCheck.ok) {
+      this.setData({
+        publishCheck: this.buildPublishCheck(titleCheck, contentCheck)
+      })
+      return
+    }
+    this.setData({ publishCheck: null })
+
+    const visibility = this.data.publishVisibility
     const result = squareService.create({
       title: this.data.publishTitle,
       content: this.data.publishContent,
       mood: this.data.publishMood,
-      anonymous: this.data.publishAnonymous
+      anonymous: this.data.publishAnonymous,
+      visibility
     })
 
     if (!result.ok) {
+      if (result.code === "SENSITIVE" && result.check) {
+        this.setData({
+          publishCheck: this.buildPublishCheck(
+            result.check.title || guard.scan(""),
+            result.check.content || guard.scan("")
+          )
+        })
+        return
+      }
       wx.showToast({ title: result.message, icon: "none" })
       return
     }
@@ -305,12 +453,19 @@ Page({
       publishLength: 0,
       publishMood: "平静",
       publishAnonymous: true,
+      publishVisibility: "public",
+      publishVisibilityLabel: "公开",
+      publishCheck: null,
       sort: "latest",
       mood: "all",
       keyword: ""
     })
     this.refresh()
-    wx.showToast({ title: "梦已经留在广场", icon: "none" })
+    this.scheduleReview(result.post.id, visibility)
+    wx.showToast({
+      title: visibility === "private" ? "已提交审核 · 私密可见" : "已提交审核，通过后展示",
+      icon: "none"
+    })
   },
 
   /* ---------- 私信 ---------- */
@@ -343,7 +498,8 @@ Page({
       messageCanSend: state.canSend,
       messageStatus: state.statusText,
       messageAnchor: thread.length ? `m-${thread[thread.length - 1].id}` : "",
-      messageDraft: ""
+      messageDraft: "",
+      messageCheck: null
     })
   },
 
@@ -352,16 +508,38 @@ Page({
   },
 
   onMessageInput(event) {
-    this.setData({ messageDraft: event.detail.value })
+    const patch = { messageDraft: event.detail.value }
+    if (this.data.messageCheck) patch.messageCheck = null
+    this.setData(patch)
   },
 
   sendMessage() {
+    if (!this.data.messageCanSend) {
+      wx.showToast({ title: "等对方回复后可以继续发送", icon: "none" })
+      return
+    }
+
+    const check = guard.scan(this.data.messageDraft)
+    if (!check.ok) {
+      this.setData({
+        messageCheck: { message: this.sensitiveMessage(check, "发送") }
+      })
+      return
+    }
+    this.setData({ messageCheck: null })
+
     const result = squareService.sendMessage({
       postId: this.data.messagePostId,
       content: this.data.messageDraft
     })
 
     if (!result.ok) {
+      if (result.code === "SENSITIVE" && result.check) {
+        this.setData({
+          messageCheck: { message: this.sensitiveMessage(result.check, "发送") }
+        })
+        return
+      }
       wx.showToast({ title: result.message, icon: "none" })
       return
     }

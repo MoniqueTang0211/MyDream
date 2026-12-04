@@ -226,6 +226,12 @@ function normalizeSquarePost(raw) {
   const source = raw || {}
   const createdAt = Number(source.createdAt) || Date.now()
   const comments = Array.isArray(source.comments) ? source.comments : []
+  const visibility = ["public", "followers", "private"].indexOf(source.visibility) >= 0
+    ? source.visibility
+    : "public"
+  const reviewStatus = ["pending", "approved", "rejected"].indexOf(source.reviewStatus) >= 0
+    ? source.reviewStatus
+    : "approved"
 
   return {
     id: source.id || `post_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
@@ -237,6 +243,9 @@ function normalizeSquarePost(raw) {
     content: String(source.content || source.summary || "").trim(),
     mood: source.mood || "平静",
     createdAt,
+    visibility,
+    reviewStatus,
+    reviewReason: String(source.reviewReason || "").trim(),
     likes: Math.max(0, Number(source.likes) || 0),
     liked: !!source.liked,
     favorites: Math.max(0, Number(source.favorites) || 0),

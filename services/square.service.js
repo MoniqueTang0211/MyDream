@@ -7,10 +7,13 @@
 const adapter = require("../adapters/local.adapter")
 const seeds = require("../data/square-samples")
 const authorMetas = require("../data/square-authors")
+const guard = require("../utils/text-guard")
 
 const CURRENT_ID = "me"
 const ANONYMOUS_NAME = "匿名旅人"
 const ANONYMOUS_INITIAL = "梦"
+const REVIEW_DELAY = 3000
+const VISIBILITIES = ["public", "followers", "private"]
 
 function pad2(value) {
   return value < 10 ? `0${value}` : String(value)
@@ -52,6 +55,9 @@ function buildSeedPosts() {
     content: seed.content,
     mood: seed.mood,
     createdAt: now - (seed.ago || 60) * 60 * 1000,
+    visibility: "public",
+    reviewStatus: "approved",
+    reviewReason: "",
     likes: seed.likes || 0,
     favorites: seed.favorites || 0,
     shares: seed.shares || 0,
@@ -83,15 +89,62 @@ function decorateComment(comment) {
   })
 }
 
+/** 模拟后台审核：待审帖子超过 REVIEW_DELAY 后再次做合规检查并给出结果 */
+function settleReviews() {
+  const posts = ensureSeeded()
+  const now = Date.now()
+  let changed = false
+
+  posts.forEach((post) => {
+    if (post.reviewStatus !== "pending") return
+    if (now - post.createdAt < REVIEW_DELAY) return
+
+    const check = guard.scan(`${post.title}\n${post.content}`)
+    post.reviewStatus = check.ok ? "approved" : "rejected"
+    post.reviewReason = check.ok ? "" : `含敏感词：${check.summary}`
+    changed = true
+  })
+
+  if (changed) adapter.writeSquarePosts(posts)
+  return posts
+}
+
+/** 广场信息流可见性：自己的帖子可看到审核中与仅粉丝内容，私密只在主页可见 */
+function canSeeInFeed(post, follows) {
+  if (post.isMine) {
+    return post.visibility !== "private" && post.reviewStatus !== "rejected"
+  }
+  if (post.reviewStatus !== "approved") return false
+  if (post.visibility === "private") return false
+  if (post.visibility === "followers" && follows.indexOf(post.authorId) < 0) return false
+  return true
+}
+
+function canSeeOnProfile(post, follows, isMine) {
+  if (isMine) return true
+  return canSeeInFeed(post, follows)
+}
+
 function decorate(post, follows) {
   const comments = (post.comments || []).map(decorateComment)
   const followed = follows || []
+  const visibilityLabel =
+    post.visibility === "private" ? "私密" : post.visibility === "followers" ? "仅粉丝" : ""
+  const reviewLabel =
+    post.reviewStatus === "pending"
+      ? "审核中"
+      : post.reviewStatus === "rejected"
+        ? "未通过"
+        : ""
+
   return Object.assign({}, post, {
     comments,
     commentCount: comments.length,
     timeLabel: timeLabel(post.createdAt),
     long: String(post.content || "").length > 88,
-    following: followed.indexOf(post.authorId) >= 0
+    following: followed.indexOf(post.authorId) >= 0,
+    visibilityLabel,
+    reviewLabel
   })
 }
 
@@ -99,7 +152,11 @@ function list(options) {
   const opts = options || {}
   const mood = opts.mood || "all"
   const keyword = String(opts.keyword || "").trim().toLowerCase()
-  let posts = ensureSeeded().slice()
+  settleReviews()
+  const follows = adapter.readSquareFollows()
+  let posts = ensureSeeded()
+    .slice()
+    .filter((post) => canSeeInFeed(post, follows))
 
   if (mood !== "all") posts = posts.filter((post) => post.mood === mood)
 
@@ -122,18 +179,24 @@ function list(options) {
     posts.sort((a, b) => b.createdAt - a.createdAt)
   }
 
-  const follows = adapter.readSquareFollows()
   return posts.map((post) => decorate(post, follows))
 }
 
 function get(id) {
   if (!id) return null
+  settleReviews()
   const post = ensureSeeded().find((item) => String(item.id) === String(id))
-  return post ? decorate(post, adapter.readSquareFollows()) : null
+  if (!post) return null
+
+  const follows = adapter.readSquareFollows()
+  if (!post.isMine && !canSeeInFeed(post, follows)) return null
+  return decorate(post, follows)
 }
 
 function stats() {
-  const posts = ensureSeeded()
+  const posts = settleReviews().filter(
+    (post) => post.reviewStatus === "approved" && post.visibility === "public"
+  )
   const authors = {}
   posts.forEach((post) => {
     authors[post.authorId] = true
@@ -150,11 +213,25 @@ function stats() {
 function create(input) {
   const source = input || {}
   const content = String(source.content || "").trim()
+  const title = String(source.title || "").trim().slice(0, 20)
+
   if (!content) return { ok: false, message: "先写下一段梦再发布" }
   if (content.length > 500) return { ok: false, message: "梦的片段最多 500 个字" }
 
+  const titleCheck = guard.scan(title)
+  const contentCheck = guard.scan(content)
+  if (!titleCheck.ok || !contentCheck.ok) {
+    return {
+      ok: false,
+      code: "SENSITIVE",
+      message: "内容包含敏感词，请修改后再发布",
+      check: { title: titleCheck, content: contentCheck }
+    }
+  }
+
   const profile = adapter.readSquareProfile()
   const anonymous = source.anonymous !== false
+  const visibility = VISIBILITIES.indexOf(source.visibility) >= 0 ? source.visibility : "public"
   const now = Date.now()
   const post = {
     id: `post_${now}_${Math.random().toString(36).slice(2, 6)}`,
@@ -162,10 +239,13 @@ function create(input) {
     authorName: anonymous ? ANONYMOUS_NAME : profile.name,
     initial: anonymous ? ANONYMOUS_INITIAL : profile.initial,
     avatarTone: Math.floor(Math.random() * 6),
-    title: String(source.title || "").trim().slice(0, 20),
+    title,
     content,
     mood: source.mood || "平静",
     createdAt: now,
+    visibility,
+    reviewStatus: "pending",
+    reviewReason: "",
     likes: 0,
     favorites: 0,
     shares: 0,
@@ -217,6 +297,16 @@ function addComment(id, content) {
   const text = String(content || "").trim()
   if (!text) return { ok: false, message: "写下一句话再发送" }
   if (text.length > 80) return { ok: false, message: "留言最多 80 个字" }
+
+  const check = guard.scan(text)
+  if (!check.ok) {
+    return {
+      ok: false,
+      code: "SENSITIVE",
+      message: "留言包含敏感词，请修改后再发送",
+      check
+    }
+  }
 
   const profile = adapter.readSquareProfile()
   const createdAt = Date.now()
@@ -292,6 +382,16 @@ function sendMessage(input) {
   if (!text) return { ok: false, message: "先写下一句话" }
   if (text.length > 100) return { ok: false, message: "私信最多 100 个字" }
 
+  const check = guard.scan(text)
+  if (!check.ok) {
+    return {
+      ok: false,
+      code: "SENSITIVE",
+      message: "私信包含敏感词，请修改后再发送",
+      check
+    }
+  }
+
   const profile = adapter.readSquareProfile()
   const message = {
     id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -316,9 +416,10 @@ function followedAuthorIds() {
 
 function authorPosts(authorId) {
   const id = String(authorId || CURRENT_ID)
+  const isMine = id === CURRENT_ID
   const follows = adapter.readSquareFollows()
-  return ensureSeeded()
-    .filter((post) => post.authorId === id)
+  return settleReviews()
+    .filter((post) => post.authorId === id && canSeeOnProfile(post, follows, isMine))
     .map((post) => decorate(post, follows))
 }
 
@@ -330,14 +431,17 @@ function authorPosts(authorId) {
 function authorProfile(authorId) {
   const id = String(authorId || CURRENT_ID)
   const isMine = id === CURRENT_ID
-  const posts = ensureSeeded().filter((post) => post.authorId === id)
-  if (!isMine && !posts.length) return null
+  const allPosts = settleReviews().filter((post) => post.authorId === id)
+  if (!isMine && !allPosts.length) return null
 
   const meta = authorMetas[id] || {}
   const me = adapter.readSquareProfile()
   const follows = adapter.readSquareFollows()
   const following = follows.indexOf(id) >= 0
-  const first = posts[0] || {}
+  const posts = isMine
+    ? allPosts
+    : allPosts.filter((post) => canSeeOnProfile(post, follows, false))
+  const first = allPosts[0] || {}
 
   const totalLikes = posts.reduce((sum, post) => sum + post.likes, 0)
   const totalComments = posts.reduce((sum, post) => sum + (post.comments || []).length, 0)
@@ -358,7 +462,7 @@ function authorProfile(authorId) {
     avatarTone: typeof first.avatarTone === "number" ? first.avatarTone : 1,
     bio: isMine ? "在夜里收集片段，也愿意读别人的梦。" : meta.bio || "把梦留在广场的人。",
     location: isMine ? "这台设备" : meta.location || "",
-    isSample: !isMine && posts.some((post) => post.isSample),
+    isSample: !isMine && allPosts.some((post) => post.isSample),
     isMine,
     following,
     followers: isMine ? 0 : Math.max(0, Number(meta.followers) || 0) + (following ? 1 : 0),
@@ -408,5 +512,6 @@ module.exports = {
   followedAuthorIds,
   authorPosts,
   authorProfile,
-  toggleFollow
+  toggleFollow,
+  reviewDelay: REVIEW_DELAY
 }

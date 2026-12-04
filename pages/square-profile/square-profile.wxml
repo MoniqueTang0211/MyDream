@@ -69,6 +69,8 @@
       </view>
     </view>
 
+    <view wx:if="{{profile.isMine}}" class="author-private-note">私密与审核中的梦只在你自己的主页可见。</view>
+
     <!-- 互动拆分 -->
     <view class="author-panel">
       <view class="panel-head">
@@ -121,10 +123,15 @@
       >
         <view class="author-post-head">
           <text class="author-post-time">{{item.timeLabel}}</text>
-          <view class="ui-tag">{{item.mood}}</view>
+          <view class="author-post-tags">
+            <text wx:if="{{item.reviewLabel}}" class="author-post-badge is-review">{{item.reviewLabel}}</text>
+            <text wx:if="{{item.visibilityLabel}}" class="author-post-badge">{{item.visibilityLabel}}</text>
+            <view class="ui-tag">{{item.mood}}</view>
+          </view>
         </view>
         <view wx:if="{{item.title}}" class="author-post-title">{{item.title}}</view>
         <view class="author-post-summary">{{item.content}}</view>
+        <view wx:if="{{item.reviewReason}}" class="author-post-reason">{{item.reviewReason}}</view>
         <view class="author-post-foot">
           <view class="author-post-counts">
             <text>赞 {{item.likes}}</text>

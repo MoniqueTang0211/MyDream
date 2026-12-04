@@ -204,6 +204,16 @@
   font-size: var(--fs-caption);
 }
 
+.author-private-note {
+  margin-top: 14rpx;
+  padding: 14rpx 20rpx;
+  border: 2rpx dashed var(--line);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
 /* ---------- 面板 ---------- */
 
 .author-panel {
@@ -330,6 +340,37 @@
 .author-post-time {
   color: var(--fg-tertiary);
   font-size: var(--fs-caption);
+}
+
+.author-post-tags {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.author-post-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+
+.author-post-badge.is-review {
+  border-color: var(--border-gold);
+  background: var(--surface-3);
+  color: var(--gold-soft);
+}
+
+.author-post-reason {
+  margin-top: 10rpx;
+  color: var(--gold-soft);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
 }
 
 .author-post-title {

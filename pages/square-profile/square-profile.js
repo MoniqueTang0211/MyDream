@@ -55,8 +55,21 @@ Page({
   },
 
   openPost(event) {
+    const id = event.currentTarget.dataset.id
+    const post = this.data.posts.find((item) => item.id === id)
+    if (!post) return
+
+    if (post.visibility === "private") {
+      wx.showToast({ title: "私密梦境只在主页展示", icon: "none" })
+      return
+    }
+    if (post.reviewStatus === "rejected") {
+      wx.showToast({ title: "该梦未通过审核", icon: "none" })
+      return
+    }
+
     wx.navigateTo({
-      url: `/pages/square/square?postId=${encodeURIComponent(event.currentTarget.dataset.id)}`
+      url: `/pages/square/square?postId=${encodeURIComponent(id)}`
     })
   },
 

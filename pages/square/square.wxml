@@ -4,7 +4,7 @@
   <view class="nav">
     <view class="back" bindtap="goBack">‹</view>
     <view class="nav-title">{{copy.square.title}}</view>
-    <view class="nav-space"></view>
+    <view class="nav-action" bindtap="openMyProfile">我的</view>
   </view>
 
   <!-- 广场头部 -->
@@ -91,6 +91,8 @@
               <text class="post-name">{{item.authorName}}</text>
               <text wx:if="{{item.isMine}}" class="name-badge is-mine">我的</text>
               <text wx:elif="{{item.isSample}}" class="name-badge is-sample">{{copy.square.badge}}</text>
+              <text wx:if="{{item.isMine && item.reviewLabel}}" class="name-badge is-review">{{item.reviewLabel}}</text>
+              <text wx:if="{{item.visibilityLabel}}" class="name-badge is-visibility">{{item.visibilityLabel}}</text>
             </view>
             <view class="post-time">{{item.timeLabel}}</view>
           </view>
@@ -156,11 +158,21 @@
           <text class="action-label">评论</text>
           <text class="action-count">{{item.commentCount}}</text>
         </view>
-        <button class="action share-action" open-type="share" data-id="{{item.id}}">
+        <button
+          wx:if="{{item.reviewStatus === 'approved' && item.visibility === 'public'}}"
+          class="action share-action"
+          open-type="share"
+          data-id="{{item.id}}"
+        >
           <text class="action-icon">↗</text>
           <text class="action-label">转发</text>
           <text class="action-count">{{item.shares}}</text>
         </button>
+        <view wx:else class="action is-disabled">
+          <text class="action-icon">↗</text>
+          <text class="action-label">转发</text>
+          <text class="action-count">{{item.shares}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -238,13 +250,54 @@
         </view>
       </view>
 
-      <view class="publish-note">发布会公开展示在梦境广场，请勿写下真实姓名、联系方式等隐私信息。</view>
+      <view class="field-label">谁可以看</view>
+      <view class="visibility-list">
+        <view
+          wx:for="{{visibilityOptions}}"
+          wx:key="id"
+          class="visibility-item {{publishVisibility === item.id ? 'is-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="selectVisibility"
+        >
+          <view class="visibility-copy">
+            <view class="visibility-title">{{item.label}}</view>
+            <view class="visibility-note">{{item.note}}</view>
+          </view>
+          <view class="visibility-check"></view>
+        </view>
+      </view>
+
+      <view class="publish-summary">将以「{{publishAnonymous ? '匿名旅人' : '梦境旅人'}}」· {{publishVisibilityLabel}}发布</view>
+
+      <view class="publish-note">发布后会先做合规检查与审核，通过后按所选范围展示；请勿写下真实姓名、联系方式等隐私信息。</view>
+
+      <view wx:if="{{publishCheck}}" class="sensitive-box">
+        <view class="sensitive-head">
+          <text class="sensitive-title">发现敏感词，请修改后再发布</text>
+          <text class="sensitive-total">共 {{publishCheck.total}} 处</text>
+        </view>
+        <view class="sensitive-message">{{publishCheck.message}}</view>
+        <view class="sensitive-tags">
+          <text
+            wx:for="{{publishCheck.hits}}"
+            wx:key="key"
+            class="sensitive-tag"
+          >{{item.field}}{{item.position}}「{{item.word}}」· {{item.categoryLabel}}</text>
+        </view>
+        <view wx:if="{{publishCheck.contentSegments.length}}" class="sensitive-preview">
+          <text
+            wx:for="{{publishCheck.contentSegments}}"
+            wx:key="key"
+            class="{{item.hit ? 'sensitive-hit' : ''}}"
+          >{{item.text}}</text>
+        </view>
+      </view>
 
       <button
         class="primary-button publish-submit"
         disabled="{{!publishContent}}"
         bindtap="submitPublish"
-      >发布到广场</button>
+      >发布并提交审核</button>
     </view>
   </view>
 
@@ -273,6 +326,8 @@
           </view>
         </view>
       </scroll-view>
+
+      <view wx:if="{{commentCheck}}" class="sensitive-inline">{{commentCheck.message}}</view>
 
       <view class="comment-input-row">
         <input
@@ -316,6 +371,8 @@
           </view>
         </view>
       </scroll-view>
+
+      <view wx:if="{{messageCheck}}" class="sensitive-inline">{{messageCheck.message}}</view>
 
       <view class="message-status">{{messageStatus}}</view>
 
